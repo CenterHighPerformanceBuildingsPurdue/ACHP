@@ -1,13 +1,16 @@
 name: Build GUI apps
 
-# Builds the ACHP GUI with PyInstaller (packaging/ACHP.spec) for each platform,
+# Builds the ACHP GUI with PyInstaller (packaging/ACHP.spec) for each platform
+# (on demand, and on pushes and PRs that touch the GUI, model or packaging),
 # runs the frozen app's --selftest, and uploads the archives. Pushing a v* tag
 # also attaches them to a draft GitHub release for a maintainer to publish.
 
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags: ["v*"]  # path filters do not apply to tag pushes
+    branches: ["**"]
+    paths: ["GUI/**", "ACHP/**", "packaging/**", "pyproject.toml", ".github/workflows/build-gui.yml"]
   pull_request:
     paths: ["GUI/**", "ACHP/**", "packaging/**", "pyproject.toml", ".github/workflows/build-gui.yml"]
 
