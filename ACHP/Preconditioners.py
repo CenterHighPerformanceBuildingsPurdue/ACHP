@@ -91,24 +91,18 @@ def DXPreconditioner(Cycle,epsilon=0.96):
     Tevap_init=Cycle.Evaporator.Fins.Air.Tdb-15
     Tcond_init=Cycle.Condenser.Fins.Air.Tdb+8
     DT_sh_init=Cycle.Evaporator.DT_sh
-    x0 = [Tevap_init, Tcond_init, DT_sh_init]
-    try:
-        x, _info, ier, _msg = fsolve(OBJECTIVE, x0, full_output=True)
-        converged = ier == 1
-    except ValueError:
-        # CoolProp raises when an undamped Newton step leaves the valid range
-        converged = False
-    if not converged:
-        # The residuals are only weakly sensitive to superheat, so fsolve can step to
-        # unphysical states (DT_sh of thousands of K). Fall back to a bounded
-        # least-squares solve in (Tevap, Tcond) with the superheat held at its target.
-        def OBJECTIVE_2D(y):
-            return OBJECTIVE([y[0], y[1], DT_sh_init])
-        lower = [AS.Tmin() + 1.0, Cycle.Condenser.Fins.Air.Tdb + 0.1]
-        upper = [Cycle.Evaporator.Fins.Air.Tdb - 0.1, AS.T_critical() - 1.0]
-        y0 = np.clip([Tevap_init, Tcond_init], np.add(lower, 1e-6), np.subtract(upper, 1e-6))
-        y = least_squares(OBJECTIVE_2D, y0, bounds=(lower, upper), diff_step=1e-5).x
-        x = [y[0], y[1], DT_sh_init]
+    # These residuals barely depend on superheat (~3 W/K), so a 3-unknown solve
+    # leaves DT_sh essentially arbitrary: fsolve can step to thousands of K, or
+    # "converge" at a negative superheat, depending on last-bit floating-point
+    # differences between platforms. Solve for (Tevap, Tcond) only, bounded to
+    # physical values, with the superheat held at its target.
+    def OBJECTIVE_2D(y):
+        return OBJECTIVE([y[0], y[1], DT_sh_init])
+    lower = [AS.Tmin() + 1.0, Cycle.Condenser.Fins.Air.Tdb + 0.1]
+    upper = [Cycle.Evaporator.Fins.Air.Tdb - 0.1, AS.T_critical() - 1.0]
+    y0 = np.clip([Tevap_init, Tcond_init], np.add(lower, 1e-6), np.subtract(upper, 1e-6))
+    y = least_squares(OBJECTIVE_2D, y0, bounds=(lower, upper), diff_step=1e-5).x
+    x = [y[0], y[1], DT_sh_init]
     DT_evap=Cycle.Evaporator.Fins.Air.Tdb-x[0]
     DT_cond=x[1]-Cycle.Condenser.Fins.Air.Tdb
     DT_sh=abs(x[2])
