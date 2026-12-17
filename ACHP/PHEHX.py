@@ -633,6 +633,7 @@ class PHEHXClass():
         #Use cp calculated from delta h/delta T
         cp_h=Inputs['cp_h']
         cp_c=Inputs['cp_c']
+        AS_c = self.AS_c
         #Mole mass of refrigerant for Cooper correlation
         M=AS_c.molar_mass()*1000 #[kg/kmol]
         #Reduced pressure for Cooper Correlation

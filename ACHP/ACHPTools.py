@@ -149,12 +149,12 @@ def Get_dict_write(filename_old,enforce_float=False,write_file=True):
     #can enforce only numerical data and switch of write to file functionality
 
     f = csv.reader(open(filename_old))
-    fw = open(str(filename_old[:-4])+'_rows.csv','wb')
+    fw = open(str(filename_old[:-4])+"_rows.csv","w",newline="")
     w = csv.writer(fw)
     columns = zip(*f)
     dict={}
     for column in columns:
-        if not dict.has_key(str(column[0])):
+        if str(column[0]) not in dict:
             dict[str(column[0])]={}
         if enforce_float:
             dict[str(column[0])].update({str(column[1]):np.array(column[3:],dtype='float')})

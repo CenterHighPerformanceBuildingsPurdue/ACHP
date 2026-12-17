@@ -1209,7 +1209,7 @@ class DXCycleClass():
                 raise 
             except:
                 print ("--------------  Exception Caught ---------------- ")
-                print ("Error of type",sys.exc_info()[0]," is: " + sys.exc_info()[1].message)
+                print ("Error of type",sys.exc_info()[0]," is: " + str(sys.exc_info()[1]))
                 raise
         
         if self.Verbosity>0:
@@ -1767,7 +1767,7 @@ class VariableSpeedHPClass():
                 raise 
             except:
                 print ("--------------  Exception Caught ---------------- ")
-                print ("Error of type",sys.exc_info()[0]," is: " + sys.exc_info()[1].message)
+                print ("Error of type",sys.exc_info()[0]," is: " + str(sys.exc_info()[1]))
                 raise
         
         if self.Verbosity>0:
