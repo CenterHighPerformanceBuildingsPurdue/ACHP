@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ACHP"
+version = "1.7.0.dev0"
+description = "ACHP - Air Conditioning Heat Pump Model"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Ian Bell" },
+    { name = "Ammar Bahman" },
+    { name = "Davide Ziviani" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "CoolProp>=6.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/CenterHighPerformanceBuildingsPurdue/ACHP"
+Documentation = "https://achp.readthedocs.io"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools]
+packages = ["ACHP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+filterwarnings = [
+    "error::DeprecationWarning:ACHP.*",
+    "error::FutureWarning:ACHP.*",
+    "ignore:FigureCanvasAgg is non-interactive:UserWarning",
+]
