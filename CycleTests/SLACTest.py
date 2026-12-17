@@ -1,5 +1,4 @@
 '''This code is for secondary loop cycle in AC Mode'''
-from __future__ import division, absolute_import, print_function
 from ACHP.Cycle import SecondaryCycleClass 
 
 #Instantiate the class

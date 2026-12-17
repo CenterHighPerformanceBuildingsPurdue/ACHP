@@ -1,10 +1,9 @@
-from __future__ import division, print_function, absolute_import
 from math import fabs
 from CoolProp.CoolProp import PropsSI
 from ACHP.OilPropLib import *
 import CoolProp as CP
 
-class VariableSpeedCompressorClass():
+class VariableSpeedCompressorClass:
     """
     Compressor Model based on J.M. Mendoza-Miranda et al. "Comparative evaluation of
     R1234yf, R1234ze(E) and R450A as alternatives to R134a in a variable-speed recip comp",

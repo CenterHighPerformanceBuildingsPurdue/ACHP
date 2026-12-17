@@ -1,10 +1,9 @@
-from __future__ import division, print_function, absolute_import
 from math import fabs
 from CoolProp.CoolProp import PropsSI
 from ACHP.OilPropLib import *
 import CoolProp as CP
 
-class HitachiVariableSpeedRotaryCompressorClass():
+class HitachiVariableSpeedRotaryCompressorClass:
     """
     Hitachi variable-speed rolling piston compressor with R401A.
 

@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import HAPropsSI
 from math import sqrt,pi,tanh,exp,cos,log
 from ACHP.ACHPTools import ValidateFields
@@ -21,7 +20,7 @@ class TubesVals:
 class AirVals:
     pass
         
-class FinInputs():
+class FinInputs:
     """ 
     Empty Class for fin data
     """
@@ -115,19 +114,19 @@ def WavyLouveredFins(Inputs):
     
                  |--       Pl      -|
                 ___                 |
-              /     \               |
+              /     \\               |
        =     |       |              |
-       |      \ ___ /               |
+       |      \\ ___ /               |
        |                            |
        |                           ___      
-       |                         /     \      |
+       |                         /     \\      |
       Pt                        |       |     D
-       |                         \ ___ /      |
+       |                         \\ ___ /      |
        |    
        |        ___
        |      /     \
        =     |       |
-              \ ___ /
+              \\ ___ /
     """
     
     Ntubes_bank = Inputs.Tubes.NTubes_per_bank  #tubes per bank
@@ -257,7 +256,7 @@ def WavyLouveredFins(Inputs):
     DeltaP_air=A/Ac/rho_ha*G_c**2/2.0*fa_total #airside pressure drop
     
     #write necessary values back into the given structure
-    Inputs.A_a=A;
+    Inputs.A_a=A
     Inputs.cp_da=cp_da
     Inputs.cp_ha=cp_ha
     if isWet==True:
@@ -414,7 +413,7 @@ def HerringboneFins(Inputs):
     DeltaP_air=A/Ac/rho_ha*G_c**2/2.0*f #airside pressure drop
     
     #write necessary values back into the given structure
-    Inputs.A_a=A;
+    Inputs.A_a=A
     Inputs.cp_da=cp_da
     Inputs.cp_ha=cp_ha
     if isWet==True:
@@ -555,7 +554,7 @@ def PlainFins(Inputs):
     DeltaP_air=A/A_c/rho_ha*G_c**2/2.0*f #airside pressure drop
     
     #write necessary values back into the given structure
-    Inputs.A_a=A;
+    Inputs.A_a=A
     Inputs.cp_da=cp_da
     Inputs.cp_ha=cp_ha
     if isWet==True:

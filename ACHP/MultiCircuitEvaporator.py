@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import floor,ceil
 from CoolProp.CoolProp import PropsSI
 from ACHP.FinCorrelations import FinInputs
@@ -78,7 +77,7 @@ class MultiCircuitEvaporatorClass(EvaporatorClass):
             sumsi=0    #need sums and avgs
             for n in range(num_evaps):
                 Output_list.append(Output_list_i[n][i])
-                if type(Output_list_i[n][i][2]) is not type("string"):
+                if type(Output_list_i[n][i][2]) is not str:
                     sumsi+=Output_list_i[n][i][2] #sum up values
                     if n == num_evaps-1:
                         Output_list.append((Output_list_i[n][i][0][:-2]+" sum",Output_list_i[n][i][1],sumsi))

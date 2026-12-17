@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import HAPropsSI 
 from math import sqrt,pi,tanh,exp,cos,log,sin
 from ACHP.ACHPTools import ValidateFields
@@ -24,7 +23,7 @@ class AirVals:
 class LouversVals:
     pass
         
-class MicroFinInputs():
+class MicroFinInputs:
     """ 
     Empty Class for fin data
     """
@@ -125,8 +124,8 @@ def MultiLouveredMicroFins(Inputs):
                                    -->||<--
                                       lp
        
-          /     /     /---------\     \    \
-    _____/     /     /           \     \    \____
+          /     /     /---------\\     \\    \
+    _____/     /     /           \\     \\    \\____
         
       
      Lf: Fin length (flow depth)
