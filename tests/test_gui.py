@@ -25,12 +25,13 @@ DEFAULT_CFG = GUI_DIR / "configs" / "Default.cfg"
 
 
 @pytest.fixture(scope="module")
-def _frame():
+def _frame(tmp_path_factory):
     old_cwd = os.getcwd()
     for p in (str(REPO_ROOT), str(GUI_DIR)):
         if p not in sys.path:
             sys.path.insert(0, p)
-    os.chdir(GUI_DIR)  # the GUI loads images and configs relative to its folder
+    # Run from an unrelated folder: the GUI must find its resources by itself
+    os.chdir(tmp_path_factory.mktemp("cwd"))
     app = wx.App(False)
     import ACHPMainFrame
 

@@ -1,6 +1,7 @@
 
 import wx
 import os
+from guipaths import resource
 
 # This file takes the place of wxGlade and is used to form the USER interface
 # using the wxPython wrappers of wxWidgets objects
@@ -28,7 +29,7 @@ def LoadGUI(self):
     from MPLPanel import MPLPanel
     
     _icon = wx.Icon()
-    _icon.CopyFromBitmap(wx.Bitmap(os.path.join('imgs','sc.ico'), wx.BITMAP_TYPE_ANY))
+    _icon.CopyFromBitmap(wx.Bitmap(resource('imgs','sc.ico'), wx.BITMAP_TYPE_ANY))
     self.SetIcon(_icon)
     
     def MenuBar(self):
@@ -198,7 +199,7 @@ def LoadGUI(self):
                      ])
         hboxMainInputs.Add(fgsSecondaryInputs, pos=(2,3))
         
-        self.bmpCycle = wx.StaticBitmap(self.CycleInputsPanel, -1, wx.Bitmap(os.path.join('imgs','Secondary-Cycle-AC.png'), wx.BITMAP_TYPE_ANY))
+        self.bmpCycle = wx.StaticBitmap(self.CycleInputsPanel, -1, wx.Bitmap(resource('imgs','Secondary-Cycle-AC.png'), wx.BITMAP_TYPE_ANY))
         hboxMainInputs.Add(self.bmpCycle, pos=(5,0),span=(5,20))
         
         listREFPROP=["REFPROP-1BUTENE","REFPROP-ACETONE",
@@ -329,7 +330,7 @@ def LoadGUI(self):
                      ])
         hboxPumpIHXInputs.Add(fgsPlateIHXInputs, pos=(5,3))
         
-        self.bmpIHXSchem = wx.StaticBitmap(self.PumpIHXInputsPanel, -1, wx.Bitmap(os.path.join('imgs','IHX.png'), wx.BITMAP_TYPE_ANY))
+        self.bmpIHXSchem = wx.StaticBitmap(self.PumpIHXInputsPanel, -1, wx.Bitmap(resource('imgs','IHX.png'), wx.BITMAP_TYPE_ANY))
         hboxPumpIHXInputs.Add(self.bmpIHXSchem,pos=(6,0))
         
         self.PumpIHXInputsPanel.SetSizer(hboxPumpIHXInputs)      
@@ -411,7 +412,7 @@ def LoadGUI(self):
         fgsCoolingCoilInputs1.AddGrowableRow(2, 1)
         fgsCoolingCoilInputs1.AddGrowableCol(1, 1)
         sizerCoolingCoilInputs.Add(fgsCoolingCoilInputs1,pos=(2,0))
-        self.bmpCoolingCoilFins = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap("imgs/Fins.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCoolingCoilFins = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap(resource('imgs','Fins.png'), wx.BITMAP_TYPE_ANY))
         sizerCoolingCoilInputs.Add(self.bmpCoolingCoilFins,pos=(2,4))
         
         self.lblCoolingCoilTubes = wx.StaticText(self.CoolingCoilInputsPanel, -1, "Tubes")
@@ -436,7 +437,7 @@ def LoadGUI(self):
         fgsCoolingCoilInputs2.AddGrowableCol(1, 1)
         sizerCoolingCoilInputs.Add(fgsCoolingCoilInputs2,pos=(5,0))
         
-        self.bmpCoolingCoilTubes = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap("imgs/Tubes.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCoolingCoilTubes = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap(resource('imgs','Tubes.png'), wx.BITMAP_TYPE_ANY))
         sizerCoolingCoilInputs.Add(self.bmpCoolingCoilTubes,pos=(5,4))
         
         #Air         
@@ -525,7 +526,7 @@ def LoadGUI(self):
         fgsCondenserInputs1.AddGrowableRow(2, 1)
         fgsCondenserInputs1.AddGrowableCol(1, 1)
         sizerCondenserInputs.Add(fgsCondenserInputs1,pos=(2,0))
-        self.bmpCondenserFins = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap("imgs/Fins.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCondenserFins = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap(resource('imgs','Fins.png'), wx.BITMAP_TYPE_ANY))
         sizerCondenserInputs.Add(self.bmpCondenserFins,pos=(2,4))
         
         self.lblCondenserTubes = wx.StaticText(self.CondenserInputsPanel, -1, "Tubes")
@@ -577,7 +578,7 @@ def LoadGUI(self):
         fgsCondenserInputs2.AddGrowableCol(1, 1)
         sizerCondenserInputs.Add(fgsCondenserInputs2,pos=(5,0))
         
-        self.bmpCondenserTubes = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap("imgs/Tubes.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCondenserTubes = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap(resource('imgs','Tubes.png'), wx.BITMAP_TYPE_ANY))
         sizerCondenserInputs.Add(self.bmpCondenserTubes,pos=(5,4))
 
         self.lblCondenserAirVdot = wx.StaticText(self.CondenserInputsPanel, -1, "Vdot air [m^3/s]")
@@ -662,7 +663,7 @@ def LoadGUI(self):
         fgsEvaporatorInputs1.AddGrowableRow(2, 1)
         fgsEvaporatorInputs1.AddGrowableCol(1, 1)
         self.sizerEvaporatorInputs.Add(fgsEvaporatorInputs1,pos=(2,0))
-        self.bmpEvaporatorFins = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap("imgs/Fins.png", wx.BITMAP_TYPE_ANY))
+        self.bmpEvaporatorFins = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap(resource('imgs','Fins.png'), wx.BITMAP_TYPE_ANY))
         self.sizerEvaporatorInputs.Add(self.bmpEvaporatorFins,pos=(2,4))
         
         self.lblEvaporatorTubes = wx.StaticText(self.EvaporatorInputsPanel, -1, "Tubes")
@@ -716,7 +717,7 @@ def LoadGUI(self):
         fgsEvaporatorInputs2.AddGrowableCol(1, 1)
         self.sizerEvaporatorInputs.Add(fgsEvaporatorInputs2,pos=(5,0))
         
-        self.bmpEvaporatorTubes = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap("imgs/Tubes.png", wx.BITMAP_TYPE_ANY))
+        self.bmpEvaporatorTubes = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap(resource('imgs','Tubes.png'), wx.BITMAP_TYPE_ANY))
         self.sizerEvaporatorInputs.Add(self.bmpEvaporatorTubes,pos=(5,4))
                 
         self.lblEvaporatorAirVdot = wx.StaticText(self.EvaporatorInputsPanel, -1, "Vdot [m^3/s]")
@@ -968,7 +969,7 @@ def LoadGUI(self):
             ])
         self.sizerLineSetInputs.Add(fgsLineSetInputs1,pos=(2,0))
         
-        self.bmpLineSet = wx.StaticBitmap(self.LineSetInputsPanel, -1, wx.Bitmap(os.path.join('imgs','LineSet.png'), wx.BITMAP_TYPE_ANY))
+        self.bmpLineSet = wx.StaticBitmap(self.LineSetInputsPanel, -1, wx.Bitmap(resource('imgs','LineSet.png'), wx.BITMAP_TYPE_ANY))
         self.sizerLineSetInputs.Add(self.bmpLineSet,pos=(2,1))
         
         self.LineSetInputsPanel.SetSizer(self.sizerLineSetInputs)
@@ -1009,7 +1010,7 @@ def LoadGUI(self):
         self.cmdSelectParaPath = wx.Button(self.SolverMethodPanel, -1, "Select ...")
         
         #Load up the list of possible parametric variables
-        paramsList=LoadParametricParams(os.path.join('parametric','params.txt'))
+        paramsList=LoadParametricParams(resource('parametric','params.txt'))
         
         self.ParamUnits={}
         self.ParamVariables={}
@@ -1659,4 +1660,4 @@ def BindEvents(self):
     # end wxGlade
     
     self.ChangeSystemType()
-    self.ReadConfigFile(file=os.path.join('configs','Default.cfg'))
+    self.ReadConfigFile(file=resource('configs','Default.cfg'))

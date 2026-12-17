@@ -1,0 +1,120 @@
+name: Build GUI apps
+
+# Builds the ACHP GUI with PyInstaller (packaging/ACHP.spec) for each platform,
+# runs the frozen app's --selftest, and uploads the archives. Pushing a v* tag
+# also attaches them to a draft GitHub release for a maintainer to publish.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["GUI/**", "ACHP/**", "packaging/**", "pyproject.toml", ".github/workflows/build-gui.yml"]
+
+env:
+  PYTHON_VERSION: "3.14"
+  WXPYTHON_VERSION: "4.4.0"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: ACHP-windows-x64.zip
+          - os: macos-latest
+            artifact: ACHP-macos-arm64.zip
+          - os: ubuntu-24.04
+            artifact: ACHP-linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          activate-environment: true
+
+      # wxPython publishes no Linux wheels on PyPI and wxpython.org has none for
+      # Python 3.14 yet, so build one from source once and cache it.
+      - name: Install GTK (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libgl1-mesa-dev libglu1-mesa-dev \
+            libnotify-dev libsdl2-dev libxtst-dev libjpeg-dev libtiff-dev libsm-dev \
+            freeglut3-dev xvfb
+      - name: Cache wxPython wheel (Linux)
+        if: runner.os == 'Linux'
+        id: wxcache
+        uses: actions/cache@v4
+        with:
+          path: wheelhouse
+          key: wxpython-${{ env.WXPYTHON_VERSION }}-py${{ env.PYTHON_VERSION }}-${{ matrix.os }}
+      - name: Build wxPython wheel (Linux, slow, cached)
+        if: runner.os == 'Linux' && steps.wxcache.outputs.cache-hit != 'true'
+        run: |
+          uv pip install pip setuptools wheel
+          python -m pip wheel --no-deps -w wheelhouse "wxPython==${WXPYTHON_VERSION}"
+        timeout-minutes: 120
+
+      - name: Install
+        shell: bash
+        run: |
+          extra=()
+          if [ "$RUNNER_OS" = "Linux" ]; then extra=(--find-links wheelhouse); fi
+          uv pip install "${extra[@]}" -e ".[gui,package]"
+
+      - name: Build app
+        run: pyinstaller --noconfirm packaging/ACHP.spec
+
+      - name: Self-test (macOS)
+        if: runner.os == 'macOS'
+        run: dist/ACHP.app/Contents/MacOS/ACHP --selftest
+      - name: Self-test (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a dist/ACHP/ACHP --selftest
+      - name: Self-test (Windows)
+        if: runner.os == 'Windows'
+        # A windowed .exe has no console and the shell does not wait for it
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\ACHP\ACHP.exe -ArgumentList '--selftest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "self-test failed with exit code $($p.ExitCode)" }
+
+      - name: Archive (macOS)
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/ACHP.app ${{ matrix.artifact }}
+      - name: Archive (Linux)
+        if: runner.os == 'Linux'
+        run: tar -czf ${{ matrix.artifact }} -C dist ACHP
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist\ACHP -DestinationPath ${{ matrix.artifact }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" artifacts/*
+          --repo "$GITHUB_REPOSITORY" --draft --generate-notes
+          --title "ACHP $GITHUB_REF_NAME"

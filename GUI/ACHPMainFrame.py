@@ -2,7 +2,10 @@
 import wx
 import os
 import sys
-sys.path.append('..')
+from guipaths import FROZEN, resource, user_dir, open_with_default_app
+if not FROZEN:
+    # Use the ACHP package next to this folder when it is not installed
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from LoadGUI import LoadGUI,BindEvents
 from PlotCycleOutputsPanel import PlotCycleOutputsPanel
@@ -259,7 +262,7 @@ class ACHPMainFrame(wx.Frame):
     def LoadCoeffs(self, event):
         dlg = wx.MessageDialog(self,"Comma separated values with first column the mass flow coeffs, \nsecond column the power coefficients.  Based on saturation temps in degF, \nmass flows in lbm/hr, and power in W")
         if (dlg.ShowModal() == wx.ID_OK):
-            dlg = wx.FileDialog(self, "Open CSV file", "comps", "",
+            dlg = wx.FileDialog(self, "Open CSV file", resource("comps"), "",
                                "CSV files (*.csv)|*.csv|All Files|*.*", wx.FD_OPEN)
             if (dlg.ShowModal() == wx.ID_OK):
                 fileName = dlg.GetFilename()
@@ -323,10 +326,10 @@ class ACHPMainFrame(wx.Frame):
         if self.radCycleMode.GetStringSelection()=='Cooling Mode':
             if self.optCycleDX.GetValue()==True:
                 # It is a DX cycle
-                self.bmpCycle.SetBitmap(wx.Bitmap(os.path.join('imgs','DX-Cycle-AC.png')))
+                self.bmpCycle.SetBitmap(wx.Bitmap(resource('imgs','DX-Cycle-AC.png')))
                 self.lblCycleDTsh.SetLabel('Evap outlet superheat [K]')
             else:
-                self.bmpCycle.SetBitmap(wx.Bitmap(os.path.join('imgs','Secondary-Cycle-AC.png')))
+                self.bmpCycle.SetBitmap(wx.Bitmap(resource('imgs','Secondary-Cycle-AC.png')))
                 self.lblCycleDTsh.SetLabel('IHX outlet superheat [K]')
                 self.EvaporatorOutputsPanel.Disable()
                 self.CondenserOutputsPanel.Enable()
@@ -334,12 +337,12 @@ class ACHPMainFrame(wx.Frame):
         elif self.radCycleMode.GetStringSelection()=='Heating Mode':
             if self.optCycleDX.GetValue()==True:
                 # It is a DX cycle
-                self.bmpCycle.SetBitmap(wx.Bitmap(os.path.join('imgs','DX-Cycle-HP.png')))
+                self.bmpCycle.SetBitmap(wx.Bitmap(resource('imgs','DX-Cycle-HP.png')))
                 self.lblCycleDTsh.SetLabel('Evap outlet superheat [K]')
                 self.EvaporatorOutputsPanel.Enable()
                 self.CondenserOutputsPanel.Enable()
             else:
-                self.bmpCycle.SetBitmap(wx.Bitmap(os.path.join('imgs','Secondary-Cycle-HP.png')))
+                self.bmpCycle.SetBitmap(wx.Bitmap(resource('imgs','Secondary-Cycle-HP.png')))
                 self.lblCycleDTsh.SetLabel('IHX outlet superheat [K]')
                 self.EvaporatorOutputsPanel.Enable()
                 self.CondenserOutputsPanel.Disable()
@@ -351,7 +354,7 @@ class ACHPMainFrame(wx.Frame):
         """
         if fName == None:
             #Ask for a file name
-            dlg = wx.FileDialog(self, "Save Config file", "configs", "",
+            dlg = wx.FileDialog(self, "Save Config file", user_dir("configs"), "",
                    "CFG files (*.cfg)|*.cfg|All Files|*.*", wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT)
             if (dlg.ShowModal() == wx.ID_OK):
                 fileName = dlg.GetFilename()
@@ -385,7 +388,7 @@ class ACHPMainFrame(wx.Frame):
     def ReadConfigFile(self, event=None, **kwargs): 
         
         if 'file' not in kwargs:
-            dlg = wx.FileDialog(self, "Load Config file", "configs", "",
+            dlg = wx.FileDialog(self, "Load Config file", resource("configs"), "",
                                    "CFG files (*.cfg)|*.cfg|All Files|*.*", wx.FD_OPEN)
             if (dlg.ShowModal() == wx.ID_OK):
                 fileName = dlg.GetFilename()
@@ -435,7 +438,7 @@ class ACHPMainFrame(wx.Frame):
         #event.Skip()
 
     def openHelp(self, event): # wxGlade: MyFrame.<event_handler>
-        os.startfile("help/help.pdf")
+        open_with_default_app(resource('help','help.pdf'))
 
     def CoolingCoilFinSelect(self, event): 
         if self.cmbCoolingCoilFink.GetValue()=='Aluminum':

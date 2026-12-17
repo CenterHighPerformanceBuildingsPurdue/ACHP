@@ -23,4 +23,16 @@ pip install -e ".[gui]"
 cd GUI && python ACHPGUI.py
 ```
 
+Standalone apps for Windows, macOS and Linux are built with PyInstaller by the
+`Build GUI apps` workflow (on demand, and attached to a draft release for `v*` tags).
+To build one locally:
+
+```bash
+pip install -e ".[gui,package]"
+pyinstaller packaging/ACHP.spec       # dist/ACHP.app on macOS, dist/ACHP/ elsewhere
+dist/ACHP.app/Contents/MacOS/ACHP --selftest
+```
+
+The apps are not code-signed, so macOS Gatekeeper and Windows SmartScreen warn on first launch.
+
 `tests/golden/` holds outputs of the example scripts. Regenerate them with `python -m tests.harness` only when a change in results is intended, and say why in the commit message.

@@ -4,7 +4,6 @@
 #Imports
 import sys
 import os
-sys.path.append(os.path.join('..','Props'))
 import wx
 from matplotlib.figure import Figure
 import numpy as np

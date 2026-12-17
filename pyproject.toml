@@ -7,7 +7,7 @@ name = "ACHP"
 version = "1.7.0.dev0"
 description = "ACHP - Air Conditioning Heat Pump Model"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 authors = [
     { name = "Ian Bell" },
     { name = "Ammar Bahman" },
@@ -27,6 +27,7 @@ Documentation = "https://achp.readthedocs.io"
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]
 gui = ["wxPython>=4.2"]
+package = ["pyinstaller>=6", "pillow"]  # pillow converts the .ico for macOS
 
 [tool.setuptools]
 packages = ["ACHP"]
@@ -41,7 +42,7 @@ filterwarnings = [
 ]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py314"
 line-length = 120
 # Extra/ and GUI/Vault/ are retired Python 2 code and do not parse.
 extend-exclude = ["Extra", "Documentation", "GUI/Vault"]
