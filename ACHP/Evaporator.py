@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import pi,log,exp
 from scipy.optimize import brentq #solver to find roots (zero points) of functions
 from scipy.interpolate import interp1d
@@ -11,7 +10,7 @@ from ACHP.FinCorrelations import WavyLouveredFins,FinInputs,IsFinsClass, Herring
 from ACHP.DryWetSegment import DWSVals, DryWetSegment
 from ACHP.ACHPTools import ValidateFields
 
-class EvaporatorClass():
+class EvaporatorClass:
     def __init__(self,**kwargs):
         self.__dict__.update(kwargs)
     def Update(self,**kwargs):
@@ -385,7 +384,7 @@ class EvaporatorClass():
         
         #Use a guess value of 6K superheat to calculate the properties
         self.f_r_superheat, self.h_r_superheat, self.Re_r_superheat=f_h_1phase_Tube(self.mdot_r / self.Ncircuits, self.ID, 
-            self.Tdew_r+3, self.psat_r, self.AS, "Single");
+            self.Tdew_r+3, self.psat_r, self.AS, "Single")
         
         # Average Refrigerant heat transfer coefficient
         DWS.h_r=self.h_r_superheat

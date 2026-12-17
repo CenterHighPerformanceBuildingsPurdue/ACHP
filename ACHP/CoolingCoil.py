@@ -1,11 +1,10 @@
-from __future__ import division, print_function, absolute_import
 from math import pi,log
 from ACHP.Correlations import f_h_1phase_Tube
 from ACHP.FinCorrelations import WavyLouveredFins,HerringboneFins, PlainFins, FinInputs
 from ACHP.DryWetSegment import DWSVals, DryWetSegment
 import CoolProp as CP
 
-class CoolingCoilClass():
+class CoolingCoilClass:
     """
     The module that implements a cooling coil.  See documentation for further information
     """
@@ -138,7 +137,7 @@ class CoolingCoilClass():
         
         #Use a guess value of 6K superheat to calculate the properties
         self.f_g, self.h_g, self.Re_g=f_h_1phase_Tube(self.mdot_g / self.Ncircuits, self.ID, 
-            (self.Tin_g+DWS.Tin_a)/2.0, self.pin_g, self.AS_g, "Single");
+            (self.Tin_g+DWS.Tin_a)/2.0, self.pin_g, self.AS_g, "Single")
         
         # Average Refrigerant heat transfer coefficient
         DWS.h_r=self.h_g*self.h_g_tuning

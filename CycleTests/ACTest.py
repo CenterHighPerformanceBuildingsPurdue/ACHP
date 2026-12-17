@@ -1,5 +1,4 @@
 '''This code is for Direct Expansion in Cooling Mode'''
-from __future__ import division, absolute_import, print_function
 from ACHP.Cycle import DXCycleClass 
 from ACHP.Plots import PlotsClass
 

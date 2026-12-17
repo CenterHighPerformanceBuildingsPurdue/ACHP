@@ -5,7 +5,6 @@
    as needed commonly for ACHP'''
 
 #import necessary modules
-from __future__ import division, print_function, absolute_import
 from numpy import array, ones, ndarray
 """##### Array handling (convenience function ####################################"""
 def unitconvert(value,function):
@@ -18,7 +17,7 @@ def unitconvert(value,function):
             print(value)
             result=ones(value.size)
         for i in range(0,len(value)):
-            if type(value[i])!=float:
+            if type(value[i]) is not float:
                 value[i]=float(value[i])
             result[i]=function(float(value[i]))
         return result

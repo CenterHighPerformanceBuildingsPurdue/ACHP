@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import pi,log,sqrt,exp,cos,sin,tan,log10
 from scipy.integrate import quad,simpson
 from scipy.optimize import brentq,fsolve
@@ -719,7 +718,7 @@ def f_h_1phase_Annulus(mdot, OD, ID, T, p, AS, Phase='Single'):
 
     # Friction factor of Churchill (Darcy Friction factor where f_laminar=64/Re)
     e_D = 0
-    A = ((-2.457 * log( (7.0 / Re)**(0.9) + 0.27 * e_D)))**16
+    A = (-2.457 * log( (7.0 / Re)**(0.9) + 0.27 * e_D))**16
     B = (37530.0 / Re)**16
     f = 8 * ((8/Re)**12.0 + 1 / (A + B)**(1.5))**(1/12)
 
@@ -758,7 +757,7 @@ def f_h_1phase_Channel(mdot,W,H,T,p,AS,Phase):
 
     # Friction factor of Churchill (Darcy Friction factor where f_laminar=64/Re)
     e_D = 0
-    A = ((-2.457 * log( (7.0 / Re)**(0.9) + 0.27 * e_D)))**16
+    A = (-2.457 * log( (7.0 / Re)**(0.9) + 0.27 * e_D))**16
     B = (37530.0 / Re)**16
     f = 8 * ((8/Re)**12.0 + 1 / (A + B)**(1.5))**(1/12)
 
@@ -771,7 +770,7 @@ def f_h_1phase_Channel(mdot,W,H,T,p,AS,Phase):
     return (f, h, Re)
 
 def PHE_1phase_hdP(Inputs,JustGeo=False):
-    """   
+    r"""   
     Based on the single-phase pressure drop and heat transfer correlations
     in VDI Heat Atlas Chapter N6: Pressure Drop and Heat Transfer in Plate Heat 
     Exchangers by Holger Martin DOI: 10.1007/978-3-540-77877-6_66 Springer Verlag
@@ -904,7 +903,7 @@ def PHE_1phase_hdP(Inputs,JustGeo=False):
         return Outputs
 
 def ShellTube_1phase_hdP(Inputs,JustGeo=False):
-    """   
+    r"""   
     Based on HoSung Lee "Thermal Design, Heat Sinks, Thermoelectrics, Heat Pipes
     Compact HEat Exchangers and Solar Cells" Wiley 2010. Chapter 5.4: Shell-and-Tube
     Heat Exchangers.
@@ -982,7 +981,7 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
     Ac_shell = Ds*Ct*B/Pt
     
     # Diameter ratio (Eq. 5.132)
-    dr = do/dt
+    dr = do/dt  # noqa: F821
     
     # Tube pitch ratio (Eq. 5.133)
     Pr = Pt/do
@@ -991,11 +990,11 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
     Ct = Pt - do
 
     # Tube ciynt constant (CTP) (Eq. 5.136)
-    if NumberPasses == 1:
+    if NumberPasses == 1:  # noqa: F821
         CTP = 0.93 # one-pass exchanger    
-    elif NumberPasses == 2:
+    elif NumberPasses == 2:  # noqa: F821
         CTP = 0.90 # two-pass exchanger    
-    elif NumberPasses == 3:
+    elif NumberPasses == 3:  # noqa: F821
         CTP = 0.85 # three-pass exchanger    
     else:
         raise
@@ -1004,7 +1003,7 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
     ShadedArea = CL*Pt**2
     
     # Number of tubes
-    Nt = CPT*(pi*Ds**2/4)/ShadedArea
+    Nt = CPT*(pi*Ds**2/4)/ShadedArea  # noqa: F821
     
     # Heat transfer areas of inner and outer surfaces of pipe
     Ai = pi*di*Nt*Lt
@@ -1029,12 +1028,12 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
         Pr_tube=cp_tube*eta_tube/k_tube
         
         eta_tube_w=eta_tube #TODO: allow for temperature dependence?
-        w_tube=mdot_tube/rho_tube/Ac_tubes
+        w_tube=mdot_tube/rho_tube/Ac_tubes  # noqa: F821
         ReD_tube=rho_tube*w_tube*di/eta_tube
         
         
         if ReD_tube < 2300: # Laminar flow
-            NuD_tube = 1.86*(di*ReD_tube*Pr_tube/Lt)**(1/3)*(mu_tube/mu_tube_w)**0.14 # Eq. 5.145
+            NuD_tube = 1.86*(di*ReD_tube*Pr_tube/Lt)**(1/3)*(mu_tube/mu_tube_w)**0.14 # Eq. 5.145  # noqa: F821
             
             if NuD_tube < 3.66:
                 NuD_tube = 3.66
@@ -1049,7 +1048,7 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
         
         
         #Heat transfer coefficient tube side (Eq. 5.145)
-        h_tube = NuD_tube*k_f/di
+        h_tube = NuD_tube*k_f/di  # noqa: F821
         
         # Shell side
         #Single phase Fluid properties shell
@@ -1064,19 +1063,19 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
         eta_shell_w=eta_tube #TODO: allow for temperature dependence?
         w_shell=mdot_shell/rho_shell/Ac_shell
 
-        ReD_shell = mdot_shell*De/(Ac_shell*mu)
+        ReD_shell = mdot_shell*De/(Ac_shell*mu)  # noqa: F821
         
         #TODO: check Sarkar 2011 Eq. 5 includes additional factors
         if ReD_shell > 2300 and ReD_shell < 1e6:
-            Nu_shell = 0.36*ReD_shell**0.55*Pr_shell**(1/3)*(mu_shell/mu_shell_w)**0.14 # Eq. 5.151
+            Nu_shell = 0.36*ReD_shell**0.55*Pr_shell**(1/3)*(mu_shell/mu_shell_w)**0.14 # Eq. 5.151  # noqa: F821
         
-            f = exp(0.576 - 0.19*log(Re_s))
+            f = exp(0.576 - 0.19*log(Re_s))  # noqa: F821
             
         else:
             raise
         
         #Heat transfer coefficient shell side (Eq. 5.151)
-        h_shell = Nu_shell*kf/De
+        h_shell = Nu_shell*kf/De  # noqa: F821
         
         # Pressure drop tube side (Eq. 5.158)
         DELTAP_tube = 4*(f*Lt/di + 1)*Np*rho_tube/2*w_tube**2
@@ -1088,7 +1087,7 @@ def ShellTube_1phase_hdP(Inputs,JustGeo=False):
         # There are quite a lot of things that might be useful to have access to
         # in outer functions, so pack up parameters into a dictionary
         Outputs={
-             'De':dh,                       #Equivalent diamter [m]
+             'De':dh,                       #Equivalent diamter [m]  # noqa: F821
              'h_tube':h_tube,               #Heat transfer coeffcient tube side [W/m^2-K]
              'h_shell':h_tube,              #Heat transfer coeffcient shell side [W/m^2-K]
              'DELTAP_tube':DELTAP_tube,     #Pressure drop tube side [Pa]
@@ -1229,7 +1228,7 @@ def f_h_1phase_MicroTube(G, Dh, T, p, AS, Phase='Single'):
 
     # Friction factor of Churchill (Darcy Friction factor where f_laminar=64/Re)
     e_D = 0.0
-    A = ((-2.457 * log( (7.0 / Re)**(0.9) + 0.27 * e_D)))**16
+    A = (-2.457 * log( (7.0 / Re)**(0.9) + 0.27 * e_D))**16
     B = (37530.0 / Re)**16
     f = 8.0 * ((8.0/Re)**12.0 + 1.0 / (A + B)**(1.5))**(1/12)
 

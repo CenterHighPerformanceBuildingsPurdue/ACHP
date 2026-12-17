@@ -1,9 +1,8 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import PropsSI
 from ACHP.OilPropLib import *
 import CoolProp as CP
 
-class CompressorClass():
+class CompressorClass:
     """
     Compressor Model based on 10-coefficient Model from `ANSI/AHRI standard 540 <http://www.ahrinet.org/App_Content/ahri/files/standards%20pdfs/ANSI%20standards%20pdfs/ANSI-ARI-540-2004%20latest.pdf>`_
     

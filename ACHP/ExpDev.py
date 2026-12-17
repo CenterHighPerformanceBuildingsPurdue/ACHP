@@ -1,4 +1,3 @@
-from __future__ import division, absolute_import, print_function
 from CoolProp.CoolProp import PropsSI
 import CoolProp as CP
 
@@ -6,7 +5,7 @@ from scipy.optimize import brentq
 from math import pi,exp,log,sqrt,tan,cos,sin,pow,atan
 from  ACHP.convert_units import cms2gpm, psi2kPa, C2K, in2m
 
-class ExpDevClass():
+class ExpDevClass:
     """
     Expansion devices models
     """
@@ -339,8 +338,8 @@ class ExpDevClass():
             a7=-5.8195e2
             
             # single-phase flow rate
-            pi_1 = (a1+a2*pi_3+a3*pi_9+a4*pi_6+a5*log(pi_10))/(1+a6*pi_3+a7*pi_9*pi_9);
-            G = pi_1*pow((rho_f*P_c),0.5);
+            pi_1 = (a1+a2*pi_3+a3*pi_9+a4*pi_6+a5*log(pi_10))/(1+a6*pi_3+a7*pi_9*pi_9)
+            G = pi_1*pow((rho_f*P_c),0.5)
             
             # mass flow rate
             mdot_r = G*A_s

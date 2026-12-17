@@ -1,10 +1,9 @@
-from __future__ import division, print_function, absolute_import
 from math import log,exp
 from CoolProp.CoolProp import HAPropsSI, cair_sat
 from ACHP.FinCorrelations import WavyLouveredFins, HerringboneFins, PlainFins
 from ACHP.MicroFinCorrelations import MultiLouveredMicroFins
 
-class DWSVals():
+class DWSVals:
     """ 
     Empty Class for passing data with DryWetSegment
     """
@@ -71,14 +70,14 @@ def DryWetSegment(DWS):
     
 
     if DWS.IsTwoPhase: #(Two-Phase analysis)
-        UA=1/(1/(h_a*A_a*eta_a)+1/(h_r*A_r)+1/UA_w); #overall heat transfer coefficient
-        Ntu_dry=UA/(mdot_da*cp_da); #Number of transfer units
-        epsilon_dry=1-exp(-Ntu_dry);  #since Cr=0, e.g. see Incropera - Fundamentals of Heat and Mass Transfer, 2007, p. 690
-        Q_dry=epsilon_dry*mdot_da*cp_da*(Tin_a-Tin_r);
-        Tout_a=Tin_a-Q_dry/(mdot_da*cp_da); #outlet temperature, dry fin
+        UA=1/(1/(h_a*A_a*eta_a)+1/(h_r*A_r)+1/UA_w) #overall heat transfer coefficient
+        Ntu_dry=UA/(mdot_da*cp_da) #Number of transfer units
+        epsilon_dry=1-exp(-Ntu_dry)  #since Cr=0, e.g. see Incropera - Fundamentals of Heat and Mass Transfer, 2007, p. 690
+        Q_dry=epsilon_dry*mdot_da*cp_da*(Tin_a-Tin_r)
+        Tout_a=Tin_a-Q_dry/(mdot_da*cp_da) #outlet temperature, dry fin
 
-        T_so_a=(UA_o*Tin_a+UA_i*Tin_r)/(UA_o+UA_i); #inlet surface temperature (neglect wall thermal conductance)
-        T_so_b=(UA_o*Tout_a+UA_i*Tin_r)/(UA_o+UA_i);  #outlet surface temperature (neglect wall thermal conductance)
+        T_so_a=(UA_o*Tin_a+UA_i*Tin_r)/(UA_o+UA_i) #inlet surface temperature (neglect wall thermal conductance)
+        T_so_b=(UA_o*Tout_a+UA_i*Tin_r)/(UA_o+UA_i)  #outlet surface temperature (neglect wall thermal conductance)
 
         if T_so_b>Tdp:
             #All dry, since surface at outlet dry
@@ -160,7 +159,7 @@ def DryWetSegment(DWS):
             
     else: #(Single-Phase analysis)
         #Overall UA
-        UA = 1 / (1 / (UA_i) + 1 / (UA_o) + 1 / (UA_w));
+        UA = 1 / (1 / (UA_i) + 1 / (UA_o) + 1 / (UA_w))
         # Min and max capacitance rates [W/K]
         Cmin = min([cp_r * mdot_r, cp_da * mdot_da])
         Cmax = max([cp_r * mdot_r, cp_da * mdot_da])
@@ -222,11 +221,11 @@ def DryWetSegment(DWS):
             change=999
             while ((iter<=3 or change>eps) and iter<100):
                 if (iter==1):
-                    Tout_r=x1;
+                    Tout_r=x1
                 if (iter>1):
-                    Tout_r=x2;
+                    Tout_r=x2
 
-                Tout_r_start=Tout_r;
+                Tout_r_start=Tout_r
                 # Saturated air enthalpy at the inlet water temperature [J/kg]
                 h_s_w_i=HAPropsSI('H','T',Tin_r,'P', pin_a, 'R', 1.0) #[J/kg_da]
                 # Saturation specific heat at mean water temp [J/kg]
@@ -280,11 +279,11 @@ def DryWetSegment(DWS):
                 #Sensible heat transfer rate [W]
                 Q_sensible = mdot_da*cp_da*(Tin_a-Tout_a)
                 # Error between guess and recalculated value [K]
-                errorToutr=Tout_r-Tout_r_start;
+                errorToutr=Tout_r-Tout_r_start
                     
                 if(iter>500):
                     print("Superheated region wet analysis T_outr convergence failed")
-                    DWS.Q=Q_dry;
+                    DWS.Q=Q_dry
                     return
                 if iter==1:
                     y1=errorToutr
@@ -326,6 +325,7 @@ def DryWetSegment(DWS):
                 x1=0.0001
                 x2=0.9999
                 eps=1e-8
+                error=float('inf')  # assigned in the loop; set so it is defined for linters
                 while ((iter<=3 or error>eps) and iter<100):
                     if iter==1:
                         f_dry=x1
@@ -367,7 +367,7 @@ def DryWetSegment(DWS):
                         y2=error
                         x3=x2-y2/(y2-y1)*(x2-x1)
                         change=abs(y2/(y2-y1)*(x2-x1))
-                        y1=y2; x1=x2; x2=x3;
+                        y1=y2; x1=x2; x2=x3
                     if hasattr(DWS,'Verbosity') and DWS.Verbosity>7:
                         print("Partwet iter %d Toutr_guess %0.5f diff %g f_dry: %g"%(iter,Tout_r_guess,error,f_dry))
                     #Update loop counter

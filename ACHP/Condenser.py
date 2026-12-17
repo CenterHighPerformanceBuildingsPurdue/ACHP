@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import pi,log,exp
 from ACHP.Correlations import f_h_1phase_Tube,ShahCondensation_Average,LMPressureGradientAvg,TwoPhaseDensity,AccelPressureDrop 
 from ACHP.FinCorrelations import WavyLouveredFins,FinInputs,IsFinsClass, HerringboneFins, PlainFins
@@ -6,11 +5,11 @@ from scipy.optimize import brentq
 from ACHP.ACHPTools import ValidateFields
 import CoolProp as CP
 
-class FinVals():
+class FinVals:
     def __init__(self):
         pass
     
-class CondenserClass():
+class CondenserClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary
@@ -233,7 +232,7 @@ class CondenserClass():
         # Average temp of refrigerant is average of sat. temp and outlet temp		
         # Secondary fluid is air over the fins
         self.f_r_superheat, self.h_r_superheat, self.Re_r_superheat=f_h_1phase_Tube(self.mdot_r / self.Ncircuits, self.ID, 
-            (Tdew+self.Tin_r)/2.0, self.psat_r, self.AS, "Single");
+            (Tdew+self.Tin_r)/2.0, self.psat_r, self.AS, "Single")
         
         AS.update(CP.PT_INPUTS, self.psat_r, (Tdew+self.Tin_r)/2)    
         cp_r = AS.cpmass() #[J/kg-K]
@@ -299,16 +298,16 @@ class CondenserClass():
         # This block calculates the average refrigerant heat transfer coefficient by
         # integrating the local heat transfer coefficient between 
         # a quality of 1.0 and the outlet quality
-        h_r_2phase=ShahCondensation_Average(xout_r_2phase,1.0,self.AS,self.G_r,self.ID,self.psat_r,Tbubble,Tdew);
+        h_r_2phase=ShahCondensation_Average(xout_r_2phase,1.0,self.AS,self.G_r,self.ID,self.psat_r,Tbubble,Tdew)
         self.h_r_2phase=h_r_2phase*self.h_tp_tuning
         
-        UA_overall = 1 / (1 / (self.Fins.eta_a * self.Fins.h_a * self.Fins.A_a * self.h_a_tuning) + 1 / (self.h_r_2phase * self.A_r_wetted) +self.Rw);
-        self.epsilon_2phase=1-exp(-UA_overall/(self.mdot_da*self.Fins.cp_da));
-        self.w_2phase=-self.mdot_r*h_fg*(1.0-xout_r_2phase)/(self.mdot_da*self.Fins.cp_da*(self.Tin_a-Tsat_r)*self.epsilon_2phase);
+        UA_overall = 1 / (1 / (self.Fins.eta_a * self.Fins.h_a * self.Fins.A_a * self.h_a_tuning) + 1 / (self.h_r_2phase * self.A_r_wetted) +self.Rw)
+        self.epsilon_2phase=1-exp(-UA_overall/(self.mdot_da*self.Fins.cp_da))
+        self.w_2phase=-self.mdot_r*h_fg*(1.0-xout_r_2phase)/(self.mdot_da*self.Fins.cp_da*(self.Tin_a-Tsat_r)*self.epsilon_2phase)
 
         # Positive Q is heat input to the refrigerant, negative Q is heat output from refrigerant. 
         # Heat is removed here from the refrigerant since it is condensing
-        self.Q_2phase = self.epsilon_2phase * self.Fins.cp_da* self.mdot_da * self.w_2phase * (self.Tin_a-Tsat_r);
+        self.Q_2phase = self.epsilon_2phase * self.Fins.cp_da* self.mdot_da * self.w_2phase * (self.Tin_a-Tsat_r)
         
         self.xout_2phase=xout_r_2phase
         

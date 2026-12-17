@@ -4,7 +4,6 @@ heat pump unit with a rotary compressor. The heat pump model
 is fully-mechanistic: charge-sensitive, flow model of TXV, both subcooling and 
 superheat are estimated.
 '''
-from __future__ import division, absolute_import, print_function
 from ACHP.Cycle import VariableSpeedHPClass 
 from ACHP.Plots import PlotsClass
 from ACHP.convert_units import *

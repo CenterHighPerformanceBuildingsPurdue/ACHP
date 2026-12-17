@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import HAPropsSI 
 from scipy.optimize import fsolve, least_squares, minimize
 from . import Correlations

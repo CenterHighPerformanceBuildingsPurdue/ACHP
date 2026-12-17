@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 '''
 This file holds some functions that don't have any obvious other home
 '''
@@ -23,7 +22,7 @@ def stdout_redirected(new_stdout):
 def redirected_exec(pyfile, outfile):
     with open(outfile, "w") as f:
         with stdout_redirected(f):
-            with open(pyfile, 'r') as fp:    
+            with open(pyfile) as fp:    
                 exec(fp.read())
 
 def Write2CSV(Class,file,append=False):
@@ -75,7 +74,7 @@ def Write2CSV(Class,file,append=False):
         head,units,vals=OL2Strings(Class.OutputList())
         IsCycle=False
         
-    if type(file)!=type('some string'):
+    if type(file) is not str:
         #A file object was passed in, use it
         fP=file
         firstRow=False
@@ -108,7 +107,7 @@ def simple_write_to_file_(head,data,file,append='True',newline=True):
         fP.write(str(head)+str(data)+'\n')
     else:
         fP.write(str(head)+str(data))
-    fP.close
+    fP.close()
 
 def simple_write_to_file(head,data,file,append='True',newline=True):
     #function to simply write some data comma seperated into a file
@@ -140,7 +139,7 @@ def simple_write_to_file(head,data,file,append='True',newline=True):
         writertool('\n')
     else:
         writertool(',')
-    fP.close
+    fP.close()
     
 def Get_dict_write(filename_old,enforce_float=False,write_file=True):
 
@@ -232,11 +231,11 @@ def get_svn_revision(path=None):
     print (entries_path)
 
     if os.path.exists(entries_path):
-        entries = open(entries_path, 'r').read()
+        entries = open(entries_path).read()
         # Versions >= 7 of the entries file are flat text.  The first line is
         # the version number. The next set of digits after 'dir' is the revision.
-        if re.match('(\d+)', entries):
-            rev_match = re.search('\d+\s+dir\s+(\d+)', entries)
+        if re.match(r'(\d+)', entries):
+            rev_match = re.search(r'\d+\s+dir\s+(\d+)', entries)
             if rev_match:
                 rev = rev_match.groups()[0]
         # Older XML versions of the file specify revision as an attribute of
@@ -247,8 +246,8 @@ def get_svn_revision(path=None):
             rev = dom.getElementsByTagName('entry')[0].getAttribute('revision')
     print ("Warning! This ACHP version tool gives only main revision number - update working copy before usage!")
     if rev:
-        return u'SVN-%s' % rev
-    return u'SVN-unknown'
+        return 'SVN-%s' % rev
+    return 'SVN-unknown'
 
 
 def subsample(data, sample_size):
