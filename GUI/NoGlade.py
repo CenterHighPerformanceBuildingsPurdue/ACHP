@@ -6,7 +6,7 @@ from LoadGUI import LoadGUI
 class Example(wx.Frame):
   
     def __init__(self, parent, title):
-        super(Example, self).__init__(parent, title=title, 
+        super().__init__(parent, title=title, 
             size=(800, 600))
         
         LoadGUI(self)
@@ -19,7 +19,7 @@ class Example(wx.Frame):
     
     def OnKeyDown(self, event):
         keycode = event.GetKeyCode()
-        print keycode
+        print(keycode)
 #            if keycode == wx.WXK_ESCAPE:
 #                ret  = wx.MessageBox('Are you sure to quit?', 'Question', 
 #            wx.YES_NO | wx.NO_DEFAULT, self)

@@ -1,5 +1,4 @@
 '''This code is for Direct Expansion in Heating Mode'''
-from __future__ import division, absolute_import, print_function
 from ACHP.Cycle import DXCycleClass
 from ACHP.convert_units import F2K 
 

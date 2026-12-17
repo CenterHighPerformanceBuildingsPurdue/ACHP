@@ -1,11 +1,10 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import PropsSI
 from ACHP.Correlations import f_h_1phase_Tube,TrhoPhase_ph
 from math import log,pi,exp
 from ACHP.convert_units import *
 import CoolProp as CP
 
-class SightGlassFilterDrierMicroMotionClass():
+class SightGlassFilterDrierMicroMotionClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary
@@ -42,7 +41,7 @@ class SightGlassFilterDrierMicroMotionClass():
         elif hasattr(self, 'VoluFrac'):
             AS.set_volu_fractions([self.VoluFrac])
             
-        if not 'IncompressibleBackend' in AS.backend_name():
+        if 'IncompressibleBackend' not in AS.backend_name():
             #Figure out the inlet state
             AS.update(CP.PQ_INPUTS, self.pin, 0.0)
             self.Tbubble=AS.T() #[K]
@@ -94,7 +93,7 @@ class SightGlassFilterDrierMicroMotionClass():
         #Total Chnarge [kg]
         self.Charge = self.n_sight*self.SightGlassCharge + self.FilterDrierCharge + self.MicroMotionCharge
         
-class SightGlassFilterDrierMicroMotionOptionClass():
+class SightGlassFilterDrierMicroMotionOptionClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary
@@ -131,7 +130,7 @@ class SightGlassFilterDrierMicroMotionOptionClass():
         elif hasattr(self, 'VoluFrac'):
             AS.set_volu_fractions([self.VoluFrac])
             
-        if not 'IncompressibleBackend' in AS.backend_name():
+        if 'IncompressibleBackend' not in AS.backend_name():
             #Figure out the inlet state
             AS.update(CP.PQ_INPUTS, self.pin, 0.0)
             self.Tbubble=AS.T() #[K]

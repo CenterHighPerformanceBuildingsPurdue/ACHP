@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 
 from math import pi,exp,log,sqrt,tan,cos,sin
 from scipy.constants import g
@@ -7,7 +6,7 @@ from CoolProp.CoolProp import PropsSI
 import CoolProp as CP
 from ACHP.Correlations import NaturalConv_HTC
 
-class LiquidReceiverClass():
+class LiquidReceiverClass:
         
     """
     The liquid receiver acts as a damper in the cycle, absorbing the the mass flow rate 
@@ -94,7 +93,7 @@ class LiquidReceiverClass():
         self.V_tank = pi*self.ID**2/4.0*self.level_r
         self.Charge = self.V_tank*self.rhoin_r
 
-class SuctionAccumulatorClass():
+class SuctionAccumulatorClass:
         
     """
     Accumulator at the compressor suction side

@@ -1,10 +1,9 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import PropsSI
 import CoolProp as CP
 from ACHP.convert_units import *
 from ACHP.OilPropLib import *
 
-class VICompressorTelloClass():
+class VICompressorTelloClass:
     """
     Vapor injection Compressor Model based on Tello-Oquendo Model  <http://www.sciencedirect.com/science/article/pii/S0140700716304042>
     

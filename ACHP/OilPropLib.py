@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import log,exp
 from scipy import optimize
 from numpy import float64,isnan,isinf,fabs
@@ -94,8 +93,8 @@ def h_oil(Liq,T,P):
         h_L = 1.940*(T-T0)+(P-P0)/849
     elif Liq=='PAG':
         # PAG 0-OB-1020 from Tribology Data Handbook
-        rho_L=-0.726923*float64(T)+1200.22;
-        h_L=2.74374E-03*(float64(T)**2-T0**2)/2.0+1.08646*(float64(T)-T0)+(float64(P)-P0)/rho_L;
+        rho_L=-0.726923*float64(T)+1200.22
+        h_L=2.74374E-03*(float64(T)**2-T0**2)/2.0+1.08646*(float64(T)-T0)+(float64(P)-P0)/rho_L
     elif Liq == 'POE32':
         # 32-3MAF POE: from Bell, 2011, 
         # Totten, 2003: cp=0.55 cal/g-C --> 2.30 kJ/kg-K
@@ -170,7 +169,7 @@ def cp_oil(Liq,T):
     elif Liq == 'PAG':
         # PAG 0-OB-1020 from Bell, 2011
         # T in K, cp in kJ/kg-K
-        cp_L=2.74374E-03*T+1.08646;
+        cp_L=2.74374E-03*T+1.08646
     elif Liq == 'Duratherm_LT':
         # From James, 2014
         # Specific heat [kJ/kg-K] of Duratherm LT given T in K

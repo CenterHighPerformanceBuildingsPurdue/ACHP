@@ -25,7 +25,7 @@ class ARIInfoClass(wx.Frame):
     def __set_properties(self):
         # begin wxGlade: ARIInfoClass.__set_properties
         self.SetTitle("ARI Map Information")
-        self.text_ctrl_20.SetFont(wx.Font(10, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
+        self.text_ctrl_20.SetFont(wx.Font(wx.FontInfo(10)))
         # end wxGlade
 
     def __do_layout(self):

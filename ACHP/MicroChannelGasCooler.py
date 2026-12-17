@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import pi,log,exp
 from CoolProp.CoolProp import HAPropsSI
 from ACHP.Correlations import f_h_1phase_MicroTube, Petterson_supercritical_average
@@ -9,11 +8,11 @@ from ACHP.ACHPTools import ValidateFields
 from scipy.optimize import brentq, fsolve
 import CoolProp as CP
 
-class FinVals():
+class FinVals:
     def __init__(self):
         pass
     
-class MicroChannelGasCoolerClass():
+class MicroChannelGasCoolerClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary
@@ -314,7 +313,7 @@ class MicroChannelGasCoolerClass():
             raise ValueError('Q_target in Gas cooler must be negative')
         
         # This block calculates the average refrigerant heat transfer coefficient, average friction factor, average specific heat, and average density
-        h_r, f_r_supercritical, DWS.cp_r, rho_supercritical = Petterson_supercritical_average(self.Tout_r_cr, self.Tin_r, self.T_w, self.AS, self.G_r, self.Dh, 0, self.Dh/self.Lcircuit, 0, self.psat_r, -Q_target/DWS.A_r);
+        h_r, f_r_supercritical, DWS.cp_r, rho_supercritical = Petterson_supercritical_average(self.Tout_r_cr, self.Tin_r, self.T_w, self.AS, self.G_r, self.Dh, 0, self.Dh/self.Lcircuit, 0, self.psat_r, -Q_target/DWS.A_r)
         DWS.h_r=h_r*self.h_r_tuning #correct the supercritical HTC
         
         #Compute Fins Efficiency based on FinsType 
@@ -423,7 +422,7 @@ class MicroChannelGasCoolerClass():
         # Average fluid temps are used for the calculation of properties 
         # Average temp of refrigerant is average of sat. temp and outlet temp
         # Secondary fluid is air over the fins
-        h_r, self.f_r_supercrit_liq, DWS.cp_r, rho_supercrit_liq = Petterson_supercritical_average(self.Tout_r_sc, self.Tcr, self.T_w, self.AS, self.G_r, self.Dh, 0, self.Dh/self.Lcircuit, 0, self.psat_r, -Q_target/DWS.A_r);
+        h_r, self.f_r_supercrit_liq, DWS.cp_r, rho_supercrit_liq = Petterson_supercritical_average(self.Tout_r_sc, self.Tcr, self.T_w, self.AS, self.G_r, self.Dh, 0, self.Dh/self.Lcircuit, 0, self.psat_r, -Q_target/DWS.A_r)
         #use the same correction factor of supercritical region 
         DWS.h_r=h_r*self.h_r_tuning #correct the supercritical liquid HTC
         

@@ -1,4 +1,3 @@
-from __future__ import division, absolute_import, print_function
 from ACHP.Compressor import CompressorClass  #Compressor
 from ACHP.Condenser import CondenserClass    #Condenser
 from ACHP.MicroChannelCondenser import MicroCondenserClass
@@ -19,7 +18,7 @@ from DiscreteHEX.GASCOOL import DiscretizeGasCoolerClass
 import numpy as np                  #NumPy is fundamental scientific package                                   
 import CoolProp as CP
 
-class SecondaryCycleClass():
+class SecondaryCycleClass:
     def __init__(self):
         """
         Load up the necessary sub-structures to be filled with
@@ -168,7 +167,7 @@ class SecondaryCycleClass():
         self.Charge=self.Condenser.Charge+self.PHEHX.Charge_c
         self.EnergyBalance=self.Compressor.CycleEnergyIn+self.Condenser.Q+self.PHEHX.Q
         
-        resid=np.zeros((3))
+        resid=np.zeros(3)
         resid[0]=self.EnergyBalance
         
         if self.ImposedVariable=='Subcooling':
@@ -207,7 +206,7 @@ class SecondaryCycleClass():
                 self.CoolingCoil.Calculate()
                 Tin_IHX=self.CoolingCoil.Tout_g
                 resid=self.Calculate(DT_evap,8,Tin_IHX)
-            except Exception,e:
+            except Exception as e:
                 if self.Verbosity>1:
                     print ('Failed: ',e.__str__())
                 raise

@@ -2,7 +2,8 @@
 #Can be re-enabled, but some debugging remains
 
 #Imports
-import sys,os
+import sys
+import os
 sys.path.append(os.path.join('..','Props'))
 import wx
 from matplotlib.figure import Figure
@@ -157,7 +158,7 @@ class PlotCycleOutputsPanel(wx.Panel):
             else:
                 label='Cooling Coil\nQ$_{net}$: %0.1f W\n$T_{out,a}$=%0.2f K' %(Cycle.CoolingCoil.Q-Cycle.CoolingCoil.Fins.Air.FanPower,Cycle.CoolingCoil.Tout_a)
                 self.axes.text(xIndoor+WIndoor/2.0+0.1,yIndoor,label,ha='left',va='center',size=10)
-                label='$\dot V_{a}$=%0.3f $m^3/s$\n$T_{in,a}$ = %0.2f K \n $\phi_{in}$ = %0.2f %%' %(Cycle.CoolingCoil.Fins.Air.Vdot_ha,Cycle.CoolingCoil.Tin_a,Cycle.CoolingCoil.Fins.Air.RH*100.)
+                label='$\\dot V_{a}$=%0.3f $m^3/s$\n$T_{in,a}$ = %0.2f K \n $\\phi_{in}$ = %0.2f %%' %(Cycle.CoolingCoil.Fins.Air.Vdot_ha,Cycle.CoolingCoil.Tin_a,Cycle.CoolingCoil.Fins.Air.RH*100.)
                 self.axes.text(xIndoor-WIndoor/2.0-0.1,yIndoor,label,ha='right',va='center',size=10)
                 
             (xL,yL,xA,yA)=self.bendyArrow(xIndoor,HIndoor/2.0,xPump-rPump,yPump,'up','down')
@@ -208,10 +209,10 @@ class PlotCycleOutputsPanel(wx.Panel):
                 label='T=%0.1f K'%(Cycle.CoolingCoil.Tin_g)
                 self.axes.text(xIndoor+0.1,yXV+0.1,label,size=10,ha='left',va='bottom')
                 
-                label='$\dot m_{fluid}$ = %0.4f kg/s' %(Cycle.Pump.mdot_g)
+                label=r'$\dot m_{fluid}$ = %0.4f kg/s' %(Cycle.Pump.mdot_g)
                 self.axes.text((xIndoor+xIHX)/2.0,yXV/2.0,label,size=10,ha='center',va='center')
                 
-                label='$\dot m_{ref}$ = %0.4f kg/s' %(Cycle.Compressor.mdot_r)
+                label=r'$\dot m_{ref}$ = %0.4f kg/s' %(Cycle.Compressor.mdot_r)
                 self.axes.text((xCondenser+xIHX)/2.0,yXV/2.0,label,size=10,ha='center',va='center')
                 
                 self.axes.plot(xIHX+WIHX/6.0,yXV,'ko',ms=8)
@@ -239,7 +240,7 @@ class PlotCycleOutputsPanel(wx.Panel):
             else:
                 label='DX Coil\nQ$_{net}$: %0.1f W\n$T_{out,a}$=%0.2f K' %(Cycle.Evaporator.Q-Cycle.Evaporator.Fins.Air.FanPower,Cycle.Evaporator.Tout_a)
                 self.axes.text(xIndoor+WIndoor/2.0+0.1,yIndoor,label,ha='left',va='center',size=10)
-                label='$\dot V_{a}$=%0.3f $m^3/s$\n$T_{in,a}$ = %0.2f K \n $\phi_{in}$ = %0.2f %%' %(Cycle.Evaporator.Fins.Air.Vdot_ha,Cycle.Evaporator.Tin_a,Cycle.Evaporator.Fins.Air.RH*100.)
+                label='$\\dot V_{a}$=%0.3f $m^3/s$\n$T_{in,a}$ = %0.2f K \n $\\phi_{in}$ = %0.2f %%' %(Cycle.Evaporator.Fins.Air.Vdot_ha,Cycle.Evaporator.Tin_a,Cycle.Evaporator.Fins.Air.RH*100.)
                 self.axes.text(xIndoor-WIndoor/2.0-0.1,yIndoor,label,ha='right',va='center',size=10)
         
             (xL,yL,xA,yA)=self.bendyArrow(xIndoor,HIndoor/2.0,xComp-rComp,yComp,'up','down')
@@ -251,7 +252,7 @@ class PlotCycleOutputsPanel(wx.Panel):
             self.axes.plot(xA,yA,'k',lw=1)
             
             if detailed=='yes':
-                label='$\dot m_{ref}$ = %0.4f kg/s' %(Cycle.Compressor.mdot_r)
+                label=r'$\dot m_{ref}$ = %0.4f kg/s' %(Cycle.Compressor.mdot_r)
                 self.axes.text((xCondenser+xIndoor)/2.0,yXV/2.0,label,size=10,ha='center',va='center')
                 
                 self.axes.plot(xIndoor,yXV,'ko',ms=8)
@@ -291,7 +292,7 @@ class PlotCycleOutputsPanel(wx.Panel):
             label='Condenser\nQ: %0.1f W' %(Cycle.Condenser.Q)
             self.axes.text(xCondenser-WCondenser/2.0-0.1,yCondenser,label,ha='right',va='center',size=10)
             
-            label='$\dot V_{a}$=%0.3f $m^3/s$\n$T_{in,a}$ = %0.2f K \n $\phi_{in}$ = %0.2f %%' %(Cycle.Condenser.Fins.Air.Vdot_ha,Cycle.Condenser.Tin_a,Cycle.Condenser.Fins.Air.RH*100.)
+            label='$\\dot V_{a}$=%0.3f $m^3/s$\n$T_{in,a}$ = %0.2f K \n $\\phi_{in}$ = %0.2f %%' %(Cycle.Condenser.Fins.Air.Vdot_ha,Cycle.Condenser.Tin_a,Cycle.Condenser.Fins.Air.RH*100.)
             self.axes.text(xCondenser+WCondenser/2.0+0.1,yCondenser,label,ha='left',va='center',size=10)
                 
             self.axes.plot(xCondenser,yComp,'ko',ms=8)
@@ -313,6 +314,8 @@ class PlotCycleOutputsPanel(wx.Panel):
         
         self.axes.axis('off')
         self.axes.axis('equal')
+        # The coil labels are drawn to the right of the coils; keep them inside the figure
+        self.figure.subplots_adjust(left=0.02, right=0.72, bottom=0.02, top=0.92)
 
 # end of class PlotCycleOutputsPanel
 

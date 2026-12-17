@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import PropsSI
 from ACHP.Correlations import f_h_1phase_Annulus,f_h_1phase_Tube,ShahEvaporation_Average
 from ACHP.Correlations import TwoPhaseDensity,LMPressureGradientAvg,AccelPressureDrop
@@ -7,7 +6,7 @@ from scipy.optimize import brentq
 import numpy as np
 import CoolProp as CP
 
-class CoaxialHXClass():
+class CoaxialHXClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary

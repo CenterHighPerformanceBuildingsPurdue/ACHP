@@ -1,4 +1,3 @@
-from __future__ import division, absolute_import, print_function
 from CoolProp.CoolProp import PropsSI
 import CoolProp as CP
 
@@ -9,7 +8,7 @@ import pylab
 
 from ACHP.Correlations import ShahEvaporation_Average,PHE_1phase_hdP,Cooper_PoolBoiling,TwoPhaseDensity,TrhoPhase_ph,Phase_ph,LMPressureGradientAvg,KandlikarPHE,Bertsch_MC,AccelPressureDrop,ShahCondensation_Average,LongoCondensation,Petterson_supercritical,Petterson_supercritical_average,f_h_1phase_Tube,f_h_1phase_Annulus,KandlikarEvaporation_average
 
-class PHEHXClass():
+class PHEHXClass:
     """
     There are a number of possibilities:
         
@@ -633,6 +632,7 @@ class PHEHXClass():
         #Use cp calculated from delta h/delta T
         cp_h=Inputs['cp_h']
         cp_c=Inputs['cp_c']
+        AS_c = self.AS_c
         #Mole mass of refrigerant for Cooper correlation
         M=AS_c.molar_mass()*1000 #[kg/kmol]
         #Reduced pressure for Cooper Correlation
@@ -728,7 +728,7 @@ class PHEHXClass():
         that would be required for given thermal duty "w" and DP and h
         """
         
-        h_h_2phase=LongoCondensation((Inputs['xout_h']+Inputs['xin_h'])/2,self.mdot_h/self.A_h_flow,self.Dh_h,self.AS_h,self.Tbubble_h,self.Tdew_h);
+        h_h_2phase=LongoCondensation((Inputs['xout_h']+Inputs['xin_h'])/2,self.mdot_h/self.A_h_flow,self.Dh_h,self.AS_h,self.Tbubble_h,self.Tdew_h)
         h_h_2phase=h_h_2phase*self.h_tp_hot_tuning #correct the convection heat transfer of the two-phase of the hot side
         
         if self.HXType == 'Plate-HX':

@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 
 from ACHP.Condenser import CondenserClass
 from ACHP.Evaporator import EvaporatorClass

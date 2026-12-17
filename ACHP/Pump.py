@@ -1,7 +1,6 @@
-from __future__ import division, print_function, absolute_import
 import CoolProp as CP
 
-class PumpClass():
+class PumpClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary

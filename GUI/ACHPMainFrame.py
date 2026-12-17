@@ -1,5 +1,7 @@
 
-import wx,os,sys
+import wx
+import os
+import sys
 sys.path.append('..')
 
 from LoadGUI import LoadGUI,BindEvents
@@ -8,25 +10,17 @@ from MPLPanel import MPLPanel
 import itertools
 from ACHPFileIO import GUI2DXCycleInputs,CycleOutputs2GUI,GUI2SecondaryCycleInputs
 import numpy as np
-from CoolProp.CoolProp import Props
 from CircuitsClass import CircuitsClass
 from TubeSelectClass import TubeSelectClass
 from ARIInfoClass import ARIInfoClass
 from SchematicFrameClass import SchematicFrameClass
-
-# Import Psyco if available
-try:
-    import psyco
-    psyco.profile()
-except ImportError:
-    pass
 
 global ChangeSystemType
 
 class ACHPMainFrame(wx.Frame):
     
     def __init__(self,*args,**kwargs):
-        super(ACHPMainFrame, self).__init__(None, title='ACHP', 
+        super().__init__(None, title='ACHP', 
             size=(800, 600))
         # Run external code in LoadGUI module to 
         # form all the elements of GUI
@@ -57,23 +51,12 @@ class ACHPMainFrame(wx.Frame):
         
         
             
-        #Check what type of solver is to be used
-        if self.optCycleCharge.GetValue()==True:
-            ImposedVariable='Charge'
-        else:
-            ImposedVariable='Subcooling'
-            
-        # Check whether a Direct-Expansion system (DX) or secondary loop system 
-        # (Secondary) and then load up the run parameters for the appropriate 
-        # mode
+        # Build a Direct-Expansion (DX) or secondary-loop cycle from the inputs;
+        # mode (AC/HP) and imposed variable (subcooling/charge) are read there too
         if self.optCycleDX.GetValue()==True:
             Cycle=GUI2DXCycleInputs(self)
-            Cycle.ImposedVariable=ImposedVariable
-            Cycle.CycleType='DX'
         else:
             Cycle=GUI2SecondaryCycleInputs(self)
-            Cycle.ImposedVariable=ImposedVariable
-            Cycle.CycleType='Secondary'
         
         # Check that if you are using a REFPROP refrigerant that 
         # REFPROP is installed in a good location
@@ -82,11 +65,6 @@ class ACHPMainFrame(wx.Frame):
             dlgString='Error: refprop.dll not found in folder\nc:/Program Files/REFPROP/refprop.dll'
             dlg = wx.MessageDialog(self,dlgString,'Run Error',wx.OK|wx.ICON_ERROR)
             dlg.ShowModal()
-            
-        if self.radCycleMode.GetStringSelection()=='Cooling Mode':
-            Cycle.Mode='AC'
-        else: 
-            Cycle.Mode='HP'
             
 ##         if Cycle.Mode=='HP' and Cycle.CycleType=='Secondary' and not os.path.exists('unlock.xyz'):
 ##             dlg = wx.MessageDialog(self,"Sorry but secondary loops in heating mode not yet supported")
@@ -100,7 +78,11 @@ class ACHPMainFrame(wx.Frame):
         else:
             # Cycle here could either be a DXSolver Class or a 
             # SecondaryCycleClass. Both have a PreconditionedSolve() method 
-            Cycle.PreconditionedSolve()
+            try:
+                Cycle.PreconditionedSolve()
+            except Exception as e:
+                self.ShowRunError('The cycle model did not solve:\n\n%s: %s' % (type(e).__name__, e))
+                return
             
             #Update all the fields in the GUI
             CycleOutputs2GUI(self,Cycle)
@@ -125,6 +107,11 @@ class ACHPMainFrame(wx.Frame):
             #Keep a copy of Cycle
             self.Cycle=Cycle
         
+    def ShowRunError(self, message):
+        dlg = wx.MessageDialog(self,message,'Run Error',wx.OK|wx.ICON_ERROR)
+        dlg.ShowModal()
+        dlg.Destroy()
+
     def ParametricStudy(self,Cycle,**kwargs):
         
         NVariables=4
@@ -146,7 +133,7 @@ class ACHPMainFrame(wx.Frame):
                     #Use comma-separated list of values stored in Min
                     values=Min.split(',')
                     #Convert list elements to floats
-                    values=map(float,values)
+                    values=list(map(float,values))
                     #Append to list of values
                     ValueList.append(values)
                 else:
@@ -171,7 +158,7 @@ class ACHPMainFrame(wx.Frame):
         
         # Check if file already exists, don't do anything if the user doesn't
         # want to overwrite it
-        if os.path.exists(str(self.txtParaPath.GetValue)):
+        if os.path.exists(str(self.txtParaPath.GetValue())):
             dlg = wx.MessageDialog(self, "Parametric Ouput File exists. Append?", "Overwrite confirmation", wx.YES_NO|wx.NO_DEFAULT|wx.ICON_QUESTION)
             if not (dlg.ShowModal() == wx.ID_YES):
                 return
@@ -206,7 +193,13 @@ class ACHPMainFrame(wx.Frame):
                 self.ParamValues[VariableList[j]]=runList[i][j]
                 
             #Now solve the given point
-            Cycle.PreconditionedSolve()
+            try:
+                Cycle.PreconditionedSolve()
+            except Exception as e:
+                point=', '.join('%s = %s' % (VariableList[j],runList[i][j]) for j in range(len(VariableList)))
+                self.ShowRunError('Parametric run %d of %d (%s) did not solve:\n\n%s: %s'
+                                  % (i+1,len(runList),point,type(e).__name__,e))
+                return
             #Save it to file
             if i==0:
                 HeaderOn=True
@@ -267,11 +260,11 @@ class ACHPMainFrame(wx.Frame):
         dlg = wx.MessageDialog(self,"Comma separated values with first column the mass flow coeffs, \nsecond column the power coefficients.  Based on saturation temps in degF, \nmass flows in lbm/hr, and power in W")
         if (dlg.ShowModal() == wx.ID_OK):
             dlg = wx.FileDialog(self, "Open CSV file", "comps", "",
-                               "CSV files (*.csv)|*.csv|All Files|*.*", wx.OPEN)
+                               "CSV files (*.csv)|*.csv|All Files|*.*", wx.FD_OPEN)
             if (dlg.ShowModal() == wx.ID_OK):
                 fileName = dlg.GetFilename()
                 dirName = dlg.GetDirectory()
-                print fileName,dirName
+                print(fileName,dirName)
             
                 A=np.loadtxt(dirName + os.sep + fileName,delimiter=',')
                 
@@ -359,7 +352,7 @@ class ACHPMainFrame(wx.Frame):
         if fName == None:
             #Ask for a file name
             dlg = wx.FileDialog(self, "Save Config file", "configs", "",
-                   "CFG files (*.cfg)|*.cfg|All Files|*.*", wx.SAVE)
+                   "CFG files (*.cfg)|*.cfg|All Files|*.*", wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT)
             if (dlg.ShowModal() == wx.ID_OK):
                 fileName = dlg.GetFilename()
                 dirName = dlg.GetDirectory()
@@ -393,20 +386,22 @@ class ACHPMainFrame(wx.Frame):
         
         if 'file' not in kwargs:
             dlg = wx.FileDialog(self, "Load Config file", "configs", "",
-                                   "CFG files (*.cfg)|*.cfg|All Files|*.*", wx.OPEN)
+                                   "CFG files (*.cfg)|*.cfg|All Files|*.*", wx.FD_OPEN)
             if (dlg.ShowModal() == wx.ID_OK):
                 fileName = dlg.GetFilename()
                 dirName = dlg.GetDirectory()
             else:
                 return
-            file=dirName+os.sep+fileName
+            file=os.path.join(dirName,fileName)
         else:
             file=kwargs['file']
             
         notFound=[]
-        f=open(file,'r')
+        f=open(file)
         for line in f:
-            (name,value)=str.split(line,':')
+            if not line.strip():
+                continue
+            (name,_,value)=line.partition(':')
             name=str.strip(name,'\n')
             value=str.strip(value,'\n')
             name=str.lstrip(name,' ')
@@ -429,7 +424,7 @@ class ACHPMainFrame(wx.Frame):
             
         f.close()
         if len(notFound)>0:
-            print 'These GUI items were not loaded: ',notFound
+            print('These GUI items were not loaded: ',notFound)
         if len(notFound)>0:
             nfString=",".join(["%s" % k for k in notFound])
             dlg = wx.MessageDialog(self,nfString+" not found")
@@ -450,7 +445,7 @@ class ACHPMainFrame(wx.Frame):
         
     def ShowCoolingCoilCircuits(self, event): 
         Circuits = CircuitsClass(self, -1, "")
-        print float(self.txtCoolingCoilTubesNcircuit.GetValue())
+        print(float(self.txtCoolingCoilTubesNcircuit.GetValue()))
         kwargs={'Ncircuits' : float(self.txtCoolingCoilTubesNcircuit.GetValue()),
                 'pl' : float(self.txtCoolingCoilTubesPl.GetValue()),
                 'pt' : float(self.txtCoolingCoilTubesPt.GetValue()),
@@ -463,7 +458,7 @@ class ACHPMainFrame(wx.Frame):
         
     def ShowCondenserCircuits(self, event): 
         Circuits = CircuitsClass(self, -1, "")
-        print float(self.txtCoolingCoilTubesNcircuit.GetValue())
+        print(float(self.txtCoolingCoilTubesNcircuit.GetValue()))
         kwargs={'Ncircuits' : float(self.txtCondenserTubesNcircuit.GetValue()),
                 'pl' : float(self.txtCondenserTubesPl.GetValue()),
                 'pt' : float(self.txtCondenserTubesPt.GetValue()),
@@ -525,8 +520,8 @@ class ACHPMainFrame(wx.Frame):
                    (Cycle.Compressor,'Compressor'),
                    (Cycle.Condenser,'Condenser'),
                    (Cycle.Evaporator,'Evaporator'),
-                   (Cycle.LineSetSupply,'Line Set Supply'),
-                   (Cycle.LineSetReturn,'Line Set Return'), ]
+                   (Cycle.LineSetLiquid,'Line Set Supply'),
+                   (Cycle.LineSetSuction,'Line Set Return'), ]
         else:
             raise ValueError
         
@@ -538,8 +533,8 @@ class ACHPMainFrame(wx.Frame):
             f=open(path,'a')
             #Collect the terms for the parametric study
             
-            for key in self.ParamUnits.keys():
-                if key in self.ParamValues.keys():
+            for key in list(self.ParamUnits.keys()):
+                if key in list(self.ParamValues.keys()):
                     parahead+=','+key
                     paraunits+=','+self.ParamUnits[key]
                     paravals+=','+str(self.ParamValues[key])
@@ -582,16 +577,12 @@ class ACHPMainFrame(wx.Frame):
         
     def writeRun(self, event):
         dlg = wx.FileDialog(self, "Save Output file", ".", "",
-                               "Output files (*.achpo)|*.achpo|All Files|*.*", wx.SAVE)
+                               "Output files (*.achpo)|*.achpo|All Files|*.*", wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT)
         if (dlg.ShowModal() == wx.ID_OK):
             fileName = dlg.GetFilename()
             dirName = dlg.GetDirectory()
-            if os.path.exists(dirName+'\\'+fileName):
-                dlg = wx.MessageDialog(self, "File exists. Overwrite?", "Overwrite confirmation", wx.YES_NO|wx.NO_DEFAULT|wx.ICON_QUESTION)
-                if (dlg.ShowModal() == wx.ID_YES):
-                    self.SaveRun(self.Cycle,path=dirName+'\\'+fileName,Header=True)
-            else:
-                self.SaveRun(self.Cycle,path=dirName+'\\'+fileName,Header=True)
+            # The file dialog has already confirmed any overwrite
+            self.SaveRun(self.Cycle,path=os.path.join(dirName,fileName),Header=True)
 
     def ARIMapInfo(self, event): # wxGlade: MyFrame.<event_handler>
         ARIInfo = ARIInfoClass(self, -1, "")
@@ -605,7 +596,7 @@ class ACHPMainFrame(wx.Frame):
             self.txtLineSetInsulk.SetValue('0.027')
 
     def SelectParaPath(self, event): # wxGlade: MyFrame.<event_handler>
-        print "Event handler `SelectParaPath' not implemented"
+        print("Event handler `SelectParaPath' not implemented")
         event.Skip()
 
     def FileQuit(self, event): # wxGlade: MyFrame.<event_handler>
@@ -634,8 +625,7 @@ class ACHPMainFrame(wx.Frame):
 if __name__=='__main__':
     #Running code for debugging purposes
     
-    ACHPApp = wx.PySimpleApp(0)
-    wx.InitAllImageHandlers()
+    ACHPApp = wx.App(False)
     
     MainFrame = ACHPMainFrame(None, -1)
     ACHPApp.SetTopWindow(MainFrame)

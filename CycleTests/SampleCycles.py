@@ -1,4 +1,3 @@
-from __future__ import division, absolute_import, print_function
 from ACHP.Cycle import DXCycleClass,SecondaryCycleClass
 from ACHP.convert_units import F2K
 from ACHP.ACHPTools import Write2CSV
@@ -24,6 +23,7 @@ def SampleSecondaryLoopSystem():
     Cycle.Charge_target = 2.4
     Cycle.DT_sh=5
     Cycle.Ref='R410A'
+    Cycle.Backend='HEOS'
     Cycle.Oil = 'POE32'
     Cycle.shell_pressure = 'low-pressure'
     Cycle.SecLoopFluid = 'MEG'
@@ -206,6 +206,7 @@ def SampleSecondaryLoopSystem():
     
     #Now solve
     Cycle.PreconditionedSolve()
+    return Cycle
     
     print (Cycle.OutputList())
 
@@ -230,6 +231,7 @@ def SampleSecondaryLoopHPSystem():
     Cycle.Charge_target = 3.3
     Cycle.DT_sh=5
     Cycle.Ref='R410A'
+    Cycle.Backend='HEOS'
     Cycle.Oil = 'POE32'
     Cycle.shell_pressure = 'low-pressure'
     Cycle.SecLoopFluid = 'Water'
@@ -400,6 +402,7 @@ def SampleSecondaryLoopHPSystem():
     
     #Now solve
     Cycle.PreconditionedSolve()
+    return Cycle
     
     print (Cycle.Pump.DP_g,Cycle.Pump.W)
         
@@ -427,6 +430,7 @@ def SampleDXACSystem(Calculate=True):
     Cycle.Charge_target = 2.8
     Cycle.Mode='AC' 
     Cycle.Ref='R410A'
+    Cycle.Backend='HEOS'
     Cycle.Oil = 'POE32'
     Cycle.shell_pressure = 'low-pressure'
     Cycle.TestName='DXAC-0014'  #this and the two next lines can be used to specify exact test conditions
@@ -618,6 +622,7 @@ def SampleDXHPSystem():
     Cycle.Charge_target = 3.3
     Cycle.Mode='HP' 
     Cycle.Ref='R410A'
+    Cycle.Backend='HEOS'
     Cycle.EvapSolver = 'Moving-Boundary' #choose the type of Evaporator solver scheme ('Moving-Boundary' or 'Finite-Element')
     Cycle.EvapType = 'Fin-tube' #if EvapSolver = 'Moving-Boundary', choose the type of evaporator ('Fin-tube' or 'Micro-channel')
     Cycle.CondSolver = 'Moving-Boundary' #choose the type of Condenser solver scheme ('Moving-Boundary' or 'Finite-Element')
@@ -741,6 +746,7 @@ def SampleDXHPSystem():
     
     #Now solve
     Cycle.PreconditionedSolve()
+    return Cycle
     
 if __name__=='__main__':
     

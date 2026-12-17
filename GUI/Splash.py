@@ -27,7 +27,7 @@ class Splash(wx.Frame):
         self.SetTitle("Splash")
         self.SetSize((366, 296))
         self.SetBackgroundColour(wx.Colour(255, 0, 0))
-        self.label_6.SetFont(wx.Font(40, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
+        self.label_6.SetFont(wx.Font(wx.FontInfo(40)))
         # end wxGlade
 
     def __do_layout(self):
