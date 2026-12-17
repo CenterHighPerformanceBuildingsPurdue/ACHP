@@ -1,10 +1,9 @@
-from __future__ import division, print_function, absolute_import
 from CoolProp.CoolProp import PropsSI
 from ACHP.Correlations import f_h_1phase_Tube,TrhoPhase_ph
 from math import log,pi,exp
 import CoolProp as CP
 
-class LineSetClass():
+class LineSetClass:
     def __init__(self,**kwargs):
         # Load the parameters passed in
         # using the dictionary
@@ -50,7 +49,7 @@ class LineSetClass():
             AS = CP.AbstractState('HEOS', self.Ref)
         self.AS = AS
         
-        if not 'IncompressibleBackend' in AS.backend_name():
+        if 'IncompressibleBackend' not in AS.backend_name():
             # Figure out the inlet state
             AS.update(CP.PQ_INPUTS, self.pin, 0.0)
             self.Tbubble=AS.T() #[K]
@@ -81,11 +80,11 @@ class LineSetClass():
         # Thermal resistance of tube
         R_tube=log(self.OD/self.ID)/(2*pi*self.L*self.k_tube)
         # Thermal resistance of insulation
-        R_insul=log((self.OD+2.0*self.t_insul)/self.OD)/(2*pi*self.L*self.k_insul);
+        R_insul=log((self.OD+2.0*self.t_insul)/self.OD)/(2*pi*self.L*self.k_insul)
         # Convective UA for inside the tube 
-        UA_i=pi*self.ID*self.L*self.h_fluid;
+        UA_i=pi*self.ID*self.L*self.h_fluid
         # Convective UA for the air-side
-        UA_o=pi*(self.OD+2*self.t_insul)*self.L*self.h_air;
+        UA_o=pi*(self.OD+2*self.t_insul)*self.L*self.h_air
         
         # Avoid the possibility of division by zero if h_air is zero
         if UA_o<1e-12:
@@ -111,7 +110,7 @@ class LineSetClass():
         self.Charge=pi*self.ID**2/4.0*self.L*rho
 
 
-class LineSetOptionClass():
+class LineSetOptionClass:
     def __init__(self,**kwargs):
         # Load the parameters passed in
         # using the dictionary
@@ -157,7 +156,7 @@ class LineSetOptionClass():
             AS.set_volu_fractions([self.VoluFrac])
         
 
-        if not 'IncompressibleBackend' in AS.backend_name():
+        if 'IncompressibleBackend' not in AS.backend_name():
             # Figure out the inlet state
             AS.update(CP.PQ_INPUTS, self.pin, 0.0)
             self.Tbubble=AS.T() #[K]
@@ -214,11 +213,11 @@ class LineSetOptionClass():
                 # Thermal resistance of tube
                 R_tube=log(self.OD/self.ID)/(2*pi*self.L*self.k_tube)
                 # Thermal resistance of insulation
-                R_insul=log((self.OD+2.0*self.t_insul)/self.OD)/(2*pi*self.L*self.k_insul);
+                R_insul=log((self.OD+2.0*self.t_insul)/self.OD)/(2*pi*self.L*self.k_insul)
                 # Convective UA for inside the tube 
-                UA_i=pi*self.ID*self.L*self.h_fluid;
+                UA_i=pi*self.ID*self.L*self.h_fluid
                 # Convective UA for the air-side
-                UA_o=pi*(self.OD+2*self.t_insul)*self.L*self.h_air;
+                UA_o=pi*(self.OD+2*self.t_insul)*self.L*self.h_air
                 
                 # Avoid the possibility of division by zero if h_air is zero
                 if UA_o<1e-12:

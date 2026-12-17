@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ACHP"
+version = "1.7.0.dev0"
+description = "ACHP - Air Conditioning Heat Pump Model"
+readme = "README.md"
+requires-python = ">=3.14"
+authors = [
+    { name = "Ian Bell" },
+    { name = "Ammar Bahman" },
+    { name = "Davide Ziviani" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "CoolProp>=6.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/CenterHighPerformanceBuildingsPurdue/ACHP"
+Documentation = "https://achp.readthedocs.io"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+gui = ["wxPython>=4.2"]
+package = ["pyinstaller>=6", "pillow"]  # pillow converts the .ico for macOS
+
+[tool.setuptools]
+packages = ["ACHP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+filterwarnings = [
+    "error::DeprecationWarning:ACHP.*",
+    "error::FutureWarning:ACHP.*",
+    "ignore:FigureCanvasAgg is non-interactive:UserWarning",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+# Extra/ and GUI/Vault/ are retired Python 2 code and do not parse.
+extend-exclude = ["Extra", "Documentation", "GUI/Vault"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W6", "B", "UP"]
+# Legacy debt, to be ratcheted down. Each is either pure style or needs
+# per-site review because the "fix" could change behaviour or public names.
+ignore = [
+    "E402",   # imports not at top (example scripts)
+    "E701",   # multiple statements on one line (colon)
+    "E702",   # multiple statements on one line (semicolon)
+    "E711",   # comparison to None
+    "E712",   # comparison to True/False
+    "E722",   # bare except -- many swallow CoolProp errors on purpose; review each
+    "E741",   # ambiguous variable name (l, I, O)
+    "F401",   # unused imports -- removing them may drop names users import from ACHP modules
+    "F403",   # star imports
+    "F405",   # names from star imports
+    "F841",   # unused local variables -- review each, some may hide bugs
+    "B007",   # unused loop variable
+    "B905",   # zip() without strict=
+    "UP031",  # %-formatting
+]
+

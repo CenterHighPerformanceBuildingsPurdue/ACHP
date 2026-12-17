@@ -1,181 +1,166 @@
-from CoolProp.CoolProp import Props
+from CoolProp.CoolProp import PropsSI
 from ACHP.Cycle import DXCycleClass,SecondaryCycleClass
 from math import pi
 
+# GUI fin-type names -> ACHP FinsType
+FIN_TYPES = {'Wavy Lanced': 'WavyLouveredFins'}
+
+# GUI secondary-fluid names -> (CoolProp INCOMP fluid, mass fraction or None for pure fluids)
+SEC_FLUIDS = {
+    'Water': ('Water', None),
+    'EG-20%': ('MEG', 0.20),
+    'EG-30%': ('MEG', 0.30),
+    'HC-10': ('HC10', None),
+    'PG-20%': ('MPG', 0.20),
+    'PG-30%': ('MPG', 0.30),
+    'Methanol-10%': ('MMA', 0.10),
+    'Methanol-20%': ('MMA', 0.20),
+    'Methanol-30%': ('MMA', 0.30),
+    'Methanol-40%': ('MMA', 0.40),
+    'NH3/H2O-10%': ('MAM', 0.10),
+    'NH3/H2O-20%': ('MAM', 0.20),
+}
+
+# Geometry for refrigerant lines the GUI has no fields for (as in the example cycles)
+_UNUSED_LINE = {'L': 0.3, 'k_tube': 0.19, 't_insul': 0, 'k_insul': 0.036, 'T_air': 297,
+                'h_air': 1e-10, 'LineSetOption': 'Off'}
+
+def _f(ctrl):
+    return float(ctrl.GetValue())
+
+def _i(ctrl):
+    return int(float(ctrl.GetValue()))
+
+def _kPa(ctrl):
+    """Pressure fields in the GUI are in kPa; ACHP works in Pa"""
+    return 1000.0*_f(ctrl)
+
+def SecondaryFluidString(GUI_name):
+    """CoolProp fluid string, e.g. 'INCOMP::MEG-20%', for a GUI secondary-fluid name"""
+    fluid, frac = SEC_FLUIDS[GUI_name]
+    return 'INCOMP::' + fluid + ('' if frac is None else '-%g%%' % (frac*100))
+
 def setField(Cycle,fieldName,value):
-    """
-    
-    """
+    """Set a dotted attribute path, e.g. setField(Cycle, 'Evaporator.DT_sh', 5)"""
     S=Cycle
     fields=fieldName.split('.')
-    while len(fields)>1:
-        #Update current item
-        S=getattr(S,fields[0])
-        #Update field
-        fieldName=fieldName.partition('.')[2] #Keep only that to the right of first '.'
-        #Update the fields list
-        fields=fieldName.split('.')
-        print type(S),fieldName,len(fieldName.split('.'))
-    
-    print type(S),fields[0],value
-    setattr(S,fields[0],value)
-                
-def GUI2DXCycleInputs(GUI):
-    
-    #Create the basic structure of the DXCycle
-    Cycle=DXCycleClass()
-            
-    M=[0,0,0,0,0,0,0,0,0,0] #Empty list
-    M[0]=float(GUI.txtCompM1.GetValue())
-    M[1]=float(GUI.txtCompM2.GetValue())
-    M[2]=float(GUI.txtCompM3.GetValue())
-    M[3]=float(GUI.txtCompM4.GetValue())
-    M[4]=float(GUI.txtCompM5.GetValue())
-    M[5]=float(GUI.txtCompM6.GetValue())
-    M[6]=float(GUI.txtCompM7.GetValue())
-    M[7]=float(GUI.txtCompM8.GetValue())
-    M[8]=float(GUI.txtCompM9.GetValue())
-    M[9]=float(GUI.txtCompM10.GetValue())
-    
-    P=[0,0,0,0,0,0,0,0,0,0] #Empty list
-    P[0]=float(GUI.txtCompP1.GetValue())
-    P[1]=float(GUI.txtCompP2.GetValue())
-    P[2]=float(GUI.txtCompP3.GetValue())
-    P[3]=float(GUI.txtCompP4.GetValue())
-    P[4]=float(GUI.txtCompP5.GetValue())
-    P[5]=float(GUI.txtCompP6.GetValue())
-    P[6]=float(GUI.txtCompP7.GetValue())
-    P[7]=float(GUI.txtCompP8.GetValue())
-    P[8]=float(GUI.txtCompP9.GetValue())
-    P[9]=float(GUI.txtCompP10.GetValue())
-    
-    Cycle.Compressor.M=M
-    Cycle.Compressor.P=P
+    for field in fields[:-1]:
+        S=getattr(S,field)
+    setattr(S,fields[-1],value)
 
-    Cycle.Compressor.fp                 =float(GUI.txtCompfp.GetValue())
-    Cycle.Compressor.Vdot_ratio         =float(GUI.txtCompVdot_ratio.GetValue())
-    Cycle.Evaporator.DT_sh              =float(GUI.txtCycleDTsh.GetValue())
-    
-    if GUI.radCycleMode.GetStringSelection()=='Cooling Mode':
-        Cycle.Condenser.Fins.Air.Vdot_ha    =float(GUI.txtCondenserAirVdot.GetValue())
-        Cycle.Condenser.Fins.Air.Tdb        =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Condenser.Fins.Air.p          =float(GUI.txtCondenserAirp.GetValue())
-        Cycle.Condenser.Fins.Air.RH         =float(GUI.txtCondenserAirRH.GetValue())
-        Cycle.Condenser.Fins.Air.Tmean      =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Condenser.Fins.Air.RHmean     =float(GUI.txtCondenserAirRH.GetValue())
-        
-        Cycle.Condenser.Fins.Tubes.NTubes_per_bank   =int(GUI.txtCondenserTubesNtubes.GetValue())
-        Cycle.Condenser.Fins.Tubes.Nbank    =int(GUI.txtCondenserTubesNbank.GetValue())
-        Cycle.Condenser.Fins.Tubes.Ltube    =float(GUI.txtCondenserTubesL.GetValue())
-        Cycle.Condenser.Fins.Tubes.OD       =float(GUI.txtCondenserTubesOD.GetValue())
-        Cycle.Condenser.Fins.Tubes.ID       =float(GUI.txtCondenserTubesID.GetValue())
-        Cycle.Condenser.Fins.Tubes.Pl       =float(GUI.txtCondenserTubesPl.GetValue())
-        Cycle.Condenser.Fins.Tubes.Pt       =float(GUI.txtCondenserTubesPt.GetValue())
-        Cycle.Condenser.Fins.Tubes.Ncircuits =int(GUI.txtCondenserTubesNcircuit.GetValue())
-        Cycle.Condenser.Fins.Fins.FPI       =float(GUI.txtCondenserFinFPI.GetValue())
-        Cycle.Condenser.Fins.Fins.Pd        =float(GUI.txtCondenserFinpd.GetValue())
-        Cycle.Condenser.Fins.Fins.xf        =float(GUI.txtCondenserFinxf.GetValue())
-        Cycle.Condenser.Fins.Fins.t         =float(GUI.txtCondenserFint.GetValue())
-        Cycle.Condenser.Fins.Fins.k_fin     =float(GUI.txtCondenserFink.GetValue())
-        Cycle.Condenser.Fins.Air.FanPower   =float(GUI.txtCondenserPower.GetValue())
-        Cycle.Condenser.Verbosity           =0
-        
-        Cycle.Evaporator.Fins.Air.Vdot_ha   =float(GUI.txtCoolingCoilAirVdot.GetValue())
-        Cycle.Evaporator.Fins.Air.Tdb       =float(GUI.txtCoolingCoilAirTdb.GetValue())
-        Cycle.Evaporator.Fins.Air.p         =float(GUI.txtCoolingCoilAirp.GetValue())
-        Cycle.Evaporator.Fins.Air.RH        =float(GUI.txtCoolingCoilAirRH.GetValue())
-        Cycle.Evaporator.Fins.Air.Tmean      =float(GUI.txtCoolingCoilAirTdb.GetValue())
-        Cycle.Evaporator.Fins.Air.RHmean     =float(GUI.txtCoolingCoilAirRH.GetValue())
-        Cycle.Evaporator.Fins.Tubes.NTubes_per_bank  =float(GUI.txtCoolingCoilTubesNtubes.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Nbank   =float(GUI.txtCoolingCoilTubesNbank.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Ltube   =float(GUI.txtCoolingCoilTubesL.GetValue())
-        Cycle.Evaporator.Fins.Tubes.OD      =float(GUI.txtCoolingCoilTubesOD.GetValue())
-        Cycle.Evaporator.Fins.Tubes.ID      =float(GUI.txtCoolingCoilTubesID.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Pl      =float(GUI.txtCoolingCoilTubesPl.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Pt      =float(GUI.txtCoolingCoilTubesPt.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Ncircuits=float(GUI.txtCoolingCoilTubesNcircuit.GetValue())
-        Cycle.Evaporator.Fins.Fins.FPI      =float(GUI.txtCoolingCoilFinFPI.GetValue())
-        Cycle.Evaporator.Fins.Fins.Pd       =float(GUI.txtCoolingCoilFinpd.GetValue())
-        Cycle.Evaporator.Fins.Fins.xf       =float(GUI.txtCoolingCoilFinxf.GetValue())
-        Cycle.Evaporator.Fins.Fins.t        =float(GUI.txtCoolingCoilFint.GetValue())
-        Cycle.Evaporator.Fins.Fins.k_fin    =float(GUI.txtCoolingCoilFink.GetValue())
-        Cycle.Evaporator.Fins.Air.FanPower  =float(GUI.txtCoolingCoilPower.GetValue())
-        Cycle.Evaporator.DT_sh              =float(GUI.txtCycleDTsh.GetValue())
-        Cycle.Evaporator.Verbosity           =0
-        
-    elif GUI.radCycleMode.GetStringSelection()=='Heating Mode':
-        Cycle.Evaporator.Fins.Air.Vdot_ha    =float(GUI.txtCondenserAirVdot.GetValue())
-        Cycle.Evaporator.Fins.Air.Tdb        =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Evaporator.Fins.Air.p          =float(GUI.txtCondenserAirp.GetValue())
-        Cycle.Evaporator.Fins.Air.RH         =float(GUI.txtCondenserAirRH.GetValue())
-        Cycle.Evaporator.Fins.Air.Tmean      =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Evaporator.Fins.Air.RHmean     =float(GUI.txtCondenserAirRH.GetValue())
-        
-        Cycle.Evaporator.Fins.Tubes.NTubes_per_bank   =int(GUI.txtCondenserTubesNtubes.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Nbank    =int(GUI.txtCondenserTubesNbank.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Ltube    =float(GUI.txtCondenserTubesL.GetValue())
-        Cycle.Evaporator.Fins.Tubes.OD       =float(GUI.txtCondenserTubesOD.GetValue())
-        Cycle.Evaporator.Fins.Tubes.ID       =float(GUI.txtCondenserTubesID.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Pl       =float(GUI.txtCondenserTubesPl.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Pt       =float(GUI.txtCondenserTubesPt.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Ncircuits =int(GUI.txtCondenserTubesNcircuit.GetValue())
-        Cycle.Evaporator.Fins.Fins.FPI       =float(GUI.txtCondenserFinFPI.GetValue())
-        Cycle.Evaporator.Fins.Fins.Pd        =float(GUI.txtCondenserFinpd.GetValue())
-        Cycle.Evaporator.Fins.Fins.xf        =float(GUI.txtCondenserFinxf.GetValue())
-        Cycle.Evaporator.Fins.Fins.t         =float(GUI.txtCondenserFint.GetValue())
-        Cycle.Evaporator.Fins.Fins.k_fin     =float(GUI.txtCondenserFink.GetValue())
-        Cycle.Evaporator.Fins.Air.FanPower            =float(GUI.txtCondenserPower.GetValue())
-        Cycle.Evaporator.Verbosity           =0
-        
-        Cycle.Condenser.Fins.Air.Vdot_ha   =float(GUI.txtCoolingCoilAirVdot.GetValue())
-        Cycle.Condenser.Fins.Air.Tdb       =float(GUI.txtCoolingCoilAirTdb.GetValue())
-        Cycle.Condenser.Fins.Air.p         =float(GUI.txtCoolingCoilAirp.GetValue())
-        Cycle.Condenser.Fins.Air.RH        =float(GUI.txtCoolingCoilAirRH.GetValue())
-        Cycle.Condenser.Fins.Air.Tmean      =float(GUI.txtCoolingCoilAirTdb.GetValue())
-        Cycle.Condenser.Fins.Air.RHmean     =float(GUI.txtCoolingCoilAirRH.GetValue())
-        Cycle.Condenser.Fins.Tubes.NTubes_per_bank  =float(GUI.txtCoolingCoilTubesNtubes.GetValue())
-        Cycle.Condenser.Fins.Tubes.Nbank   =float(GUI.txtCoolingCoilTubesNbank.GetValue())
-        Cycle.Condenser.Fins.Tubes.Ltube   =float(GUI.txtCoolingCoilTubesL.GetValue())
-        Cycle.Condenser.Fins.Tubes.OD      =float(GUI.txtCoolingCoilTubesOD.GetValue())
-        Cycle.Condenser.Fins.Tubes.ID      =float(GUI.txtCoolingCoilTubesID.GetValue())
-        Cycle.Condenser.Fins.Tubes.Pl      =float(GUI.txtCoolingCoilTubesPl.GetValue())
-        Cycle.Condenser.Fins.Tubes.Pt      =float(GUI.txtCoolingCoilTubesPt.GetValue())
-        Cycle.Condenser.Fins.Tubes.Ncircuits=float(GUI.txtCoolingCoilTubesNcircuit.GetValue())
-        Cycle.Condenser.Fins.Fins.FPI      =float(GUI.txtCoolingCoilFinFPI.GetValue())
-        Cycle.Condenser.Fins.Fins.Pd       =float(GUI.txtCoolingCoilFinpd.GetValue())
-        Cycle.Condenser.Fins.Fins.xf       =float(GUI.txtCoolingCoilFinxf.GetValue())
-        Cycle.Condenser.Fins.Fins.t        =float(GUI.txtCoolingCoilFint.GetValue())
-        Cycle.Condenser.Fins.Fins.k_fin    =float(GUI.txtCoolingCoilFink.GetValue())
-        Cycle.Condenser.Fins.Air.FanPower  =float(GUI.txtCoolingCoilPower.GetValue())
-        Cycle.Condenser.Verbosity           =0
-        
-    
-    Cycle.LineSetSupply.L                 =float(GUI.txtLineSetL.GetValue())
-    Cycle.LineSetSupply.OD                =float(GUI.txtLineSetOD_supply.GetValue())
-    Cycle.LineSetSupply.ID                =float(GUI.txtLineSetID_supply.GetValue())
-    Cycle.LineSetSupply.t_insul           =float(GUI.txtLineSetInsult.GetValue())
-    Cycle.LineSetSupply.k_tube            =float(GUI.txtLineSetTubek.GetValue())
-    Cycle.LineSetSupply.k_insul           =float(GUI.txtLineSetInsulk.GetValue())
-    Cycle.LineSetSupply.h_air             =float(GUI.txtLineSeth_air.GetValue())
-    Cycle.LineSetSupply.T_air             =float(GUI.txtLineSetT_air.GetValue())
-    
-    Cycle.LineSetReturn.L                 =float(GUI.txtLineSetL.GetValue())
-    Cycle.LineSetReturn.OD                =float(GUI.txtLineSetOD_return.GetValue())
-    Cycle.LineSetReturn.ID                =float(GUI.txtLineSetID_return.GetValue())
-    Cycle.LineSetReturn.t_insul           =float(GUI.txtLineSetInsult.GetValue())
-    Cycle.LineSetReturn.k_tube            =float(GUI.txtLineSetTubek.GetValue())
-    Cycle.LineSetReturn.k_insul           =float(GUI.txtLineSetInsulk.GetValue())
-    Cycle.LineSetReturn.h_air             =float(GUI.txtLineSeth_air.GetValue())
-    Cycle.LineSetReturn.T_air             =float(GUI.txtLineSetT_air.GetValue())
-    
-    Cycle.Charge_target=float(GUI.txtCycleCharge.GetValue())
-    Cycle.DT_sc_target=float(GUI.txtCycleSubcooling.GetValue())
-    Cycle.Mode='AC'
-    
-    Cycle.Ref=str(GUI.cmbRefrigerant.GetValue())
-    Cycle.Verbosity = 10
+def _set_common(Cycle, GUI):
+    """Cycle-level settings that must be set before Cycle.Update()"""
+    Cycle.Verbosity = 0
+    Cycle.Mode = 'AC' if GUI.radCycleMode.GetStringSelection()=='Cooling Mode' else 'HP'
+    Cycle.ImposedVariable = 'Charge' if GUI.optCycleCharge.GetValue() else 'Subcooling'
+    Cycle.DT_sc_target = _f(GUI.txtCycleSubcooling)
+    Cycle.Charge_target = _f(GUI.txtCycleCharge)
+    Cycle.Ref = str(GUI.cmbRefrigerant.GetValue())
+    Cycle.Backend = 'HEOS'
+    Cycle.Oil = 'POE32'
+    Cycle.shell_pressure = 'low-pressure'
+    Cycle.EvapSolver = 'Moving-Boundary'
+    Cycle.EvapType = 'Fin-tube'
+    Cycle.CondSolver = 'Moving-Boundary'
+    Cycle.CondType = 'Fin-tube'
     Cycle.ParaPath = GUI.txtParaPath.GetValue()
-        
+
+def _set_charge_correction(Cycle):
+    """No charge correction (must be set after Cycle.Update())"""
+    Cycle.ChargeMethod = 'One-point'
+    Cycle.C = 0
+    Cycle.K = 0
+    Cycle.w_ref = 0
+
+def _set_compressor(Cycle, GUI):
+    Cycle.Compressor.Update(
+        M=[_f(getattr(GUI,'txtCompM%d' % i)) for i in range(1,11)],
+        P=[_f(getattr(GUI,'txtCompP%d' % i)) for i in range(1,11)],
+        Ref=Cycle.Ref,
+        Oil=Cycle.Oil,
+        shell_pressure=Cycle.shell_pressure,
+        fp=_f(GUI.txtCompfp),
+        Vdot_ratio=_f(GUI.txtCompVdot_ratio),
+        V_oil_sump=0,
+        Verbosity=0,
+    )
+
+def _set_coil(HX, GUI, prefix):
+    """
+    Copy one fin-and-tube coil from the GUI. prefix is 'Condenser' for the
+    outdoor-coil fields or 'CoolingCoil' for the indoor-coil fields.
+    """
+    def ctrl(name):
+        return getattr(GUI, 'txt'+prefix+name)
+    Air=HX.Fins.Air
+    Air.Vdot_ha = _f(ctrl('AirVdot'))
+    Air.Tdb = _f(ctrl('AirTdb'))
+    Air.Tmean = Air.Tdb
+    Air.p = _kPa(ctrl('Airp'))
+    Air.RH = _f(ctrl('AirRH'))
+    Air.RHmean = Air.RH
+    Air.FanPower = _f(ctrl('Power'))
+    Tubes=HX.Fins.Tubes
+    Tubes.NTubes_per_bank = _i(ctrl('TubesNtubes'))
+    Tubes.Nbank = _i(ctrl('TubesNbank'))
+    Tubes.Ncircuits = _i(ctrl('TubesNcircuit'))
+    Tubes.Ltube = _f(ctrl('TubesL'))
+    Tubes.OD = _f(ctrl('TubesOD'))
+    Tubes.ID = _f(ctrl('TubesID'))
+    Tubes.Pl = _f(ctrl('TubesPl'))
+    Tubes.Pt = _f(ctrl('TubesPt'))
+    Tubes.kw = 237  # tube wall conductivity [W/m-K]; the GUI has no field for it
+    Fins=HX.Fins.Fins
+    Fins.FPI = _f(ctrl('FinFPI'))
+    Fins.Pd = _f(ctrl('Finpd'))
+    Fins.xf = _f(ctrl('Finxf'))
+    Fins.t = _f(ctrl('Fint'))
+    Fins.k_fin = _f(ctrl('Fink'))
+    HX.FinsType = FIN_TYPES.get(getattr(GUI,'cmb'+prefix+'FinType').GetValue(), 'WavyLouveredFins')
+    HX.Verbosity = 0
+
+def _set_lineset(LineSet, GUI, OD, ID):
+    LineSet.Update(
+        L=_f(GUI.txtLineSetL),
+        k_tube=_f(GUI.txtLineSetTubek),
+        t_insul=_f(GUI.txtLineSetInsult),
+        k_insul=_f(GUI.txtLineSetInsulk),
+        T_air=_f(GUI.txtLineSetT_air),
+        h_air=_f(GUI.txtLineSeth_air),
+        LineSetOption='On',
+    )
+    LineSet.OD = OD
+    LineSet.ID = ID
+
+def _set_unused_lineset(LineSet, OD=0.009525, ID=0.007986):
+    LineSet.Update(**_UNUSED_LINE)
+    LineSet.OD = OD
+    LineSet.ID = ID
+
+def GUI2DXCycleInputs(GUI):
+    Cycle=DXCycleClass()
+    _set_common(Cycle, GUI)
+    Cycle.CycleType='DX'
+    Cycle.Update()
+    _set_charge_correction(Cycle)
+    _set_compressor(Cycle, GUI)
+
+    # The "Condenser" fields describe the outdoor coil and the "CoolingCoil"
+    # fields the indoor coil; their roles swap in heating mode
+    if Cycle.Mode=='AC':
+        _set_coil(Cycle.Condenser, GUI, 'Condenser')
+        _set_coil(Cycle.Evaporator, GUI, 'CoolingCoil')
+    else:
+        _set_coil(Cycle.Evaporator, GUI, 'Condenser')
+        _set_coil(Cycle.Condenser, GUI, 'CoolingCoil')
+    Cycle.Evaporator.DT_sh = _f(GUI.txtCycleDTsh)
+
+    # Superheat is imposed directly
+    Cycle.ExpDev.Update(ExpType='Ideal')
+
+    _set_lineset(Cycle.LineSetLiquid, GUI, _f(GUI.txtLineSetOD_supply), _f(GUI.txtLineSetID_supply))
+    _set_lineset(Cycle.LineSetSuction, GUI, _f(GUI.txtLineSetOD_return), _f(GUI.txtLineSetID_return))
+    _set_unused_lineset(Cycle.LineSetDischarge)
     return Cycle
 
 def CycleOutputs2GUI(GUI,Cycle):
@@ -251,21 +236,27 @@ def CycleOutputs2GUI(GUI,Cycle):
         GUI.txtEvaporatorDP_r_subcool.SetValue("N/A" )
         
     
-    GUI.txtLineSetSupplyOutputsQ.SetValue("%0.3f" % (Cycle.LineSetSupply.Q ))
-    GUI.txtLineSetSupplyOutputsDP.SetValue("%0.3f" % (Cycle.LineSetSupply.DP ))
-    GUI.txtLineSetSupplyOutputsRe.SetValue("%0.3f" % (Cycle.LineSetSupply.Re_fluid ))
-    GUI.txtLineSetSupplyOutputsh.SetValue("%0.3f" % (Cycle.LineSetSupply.h_fluid ))
-    GUI.txtLineSetSupplyOutputsCharge.SetValue("%0.3f" % (Cycle.LineSetSupply.Charge ))
-    GUI.txtLineSetSupplyOutputsTin.SetValue("%0.2f / %0.2f" % (Cycle.LineSetSupply.Tin,Cycle.LineSetSupply.Tin-273.15 ))
-    GUI.txtLineSetSupplyOutputsTout.SetValue("%0.2f / %0.2f" % (Cycle.LineSetSupply.Tout,Cycle.LineSetSupply.Tout-273.15 ))
+    # The GUI's supply/return line set is the refrigerant liquid/suction line in a DX
+    # system and the secondary-fluid loop in a secondary-loop system
+    if Cycle.CycleType=='DX':
+        Supply, Return = Cycle.LineSetLiquid, Cycle.LineSetSuction
+    else:
+        Supply, Return = Cycle.LineSetSupply, Cycle.LineSetReturn
+    GUI.txtLineSetSupplyOutputsQ.SetValue("%0.3f" % (Supply.Q ))
+    GUI.txtLineSetSupplyOutputsDP.SetValue("%0.3f" % (Supply.DP ))
+    GUI.txtLineSetSupplyOutputsRe.SetValue("%0.3f" % (Supply.Re_fluid ))
+    GUI.txtLineSetSupplyOutputsh.SetValue("%0.3f" % (Supply.h_fluid ))
+    GUI.txtLineSetSupplyOutputsCharge.SetValue("%0.3f" % (Supply.Charge ))
+    GUI.txtLineSetSupplyOutputsTin.SetValue("%0.2f / %0.2f" % (Supply.Tin,Supply.Tin-273.15 ))
+    GUI.txtLineSetSupplyOutputsTout.SetValue("%0.2f / %0.2f" % (Supply.Tout,Supply.Tout-273.15 ))
     
-    GUI.txtLineSetReturnOutputsQ.SetValue("%0.3f" % (Cycle.LineSetReturn.Q ))
-    GUI.txtLineSetReturnOutputsDP.SetValue("%0.3f" % (Cycle.LineSetReturn.DP ))
-    GUI.txtLineSetReturnOutputsRe.SetValue("%0.3f" % (Cycle.LineSetReturn.Re_fluid ))
-    GUI.txtLineSetReturnOutputsh.SetValue("%0.3f" % (Cycle.LineSetReturn.h_fluid ))
-    GUI.txtLineSetReturnOutputsCharge.SetValue("%0.3f" % (Cycle.LineSetReturn.Charge ))
-    GUI.txtLineSetReturnOutputsTin.SetValue("%0.2f / %0.2f" % (Cycle.LineSetReturn.Tin,Cycle.LineSetReturn.Tin-273.15 ))
-    GUI.txtLineSetReturnOutputsTout.SetValue("%0.2f / %0.2f" % (Cycle.LineSetReturn.Tout,Cycle.LineSetReturn.Tout-273.15 ))
+    GUI.txtLineSetReturnOutputsQ.SetValue("%0.3f" % (Return.Q ))
+    GUI.txtLineSetReturnOutputsDP.SetValue("%0.3f" % (Return.DP ))
+    GUI.txtLineSetReturnOutputsRe.SetValue("%0.3f" % (Return.Re_fluid ))
+    GUI.txtLineSetReturnOutputsh.SetValue("%0.3f" % (Return.h_fluid ))
+    GUI.txtLineSetReturnOutputsCharge.SetValue("%0.3f" % (Return.Charge ))
+    GUI.txtLineSetReturnOutputsTin.SetValue("%0.2f / %0.2f" % (Return.Tin,Return.Tin-273.15 ))
+    GUI.txtLineSetReturnOutputsTout.SetValue("%0.2f / %0.2f" % (Return.Tout,Return.Tout-273.15 ))
         
     if Cycle.CycleType=='DX':
         GUI.txtCycleSHR.SetValue("%0.4f" % (Cycle.Evaporator.SHR ))
@@ -303,8 +294,11 @@ def CycleOutputs2GUI(GUI,Cycle):
         
         GUI.txtCycleSHR.SetValue("%0.4f" % (Cycle.CoolingCoil.SHR ))
         #Freeze protection with secondary working fluid
-        Tf=Props('F','T',275,'P',101,Cycle.CoolingCoil.Ref_g)
-        GUI.txtCycleMainFreezeProtection.SetValue("%0.2f / %0.2f" % (Tf,Tf-273.15 ))
+        try:
+            Tf=PropsSI('T_freeze','T',300,'P',101325,SecondaryFluidString(str(GUI.cmbSecFluid.GetValue())))
+            GUI.txtCycleMainFreezeProtection.SetValue("%0.2f / %0.2f" % (Tf,Tf-273.15 ))
+        except ValueError:  # pure fluids such as water have no freezing-point fit
+            GUI.txtCycleMainFreezeProtection.SetValue("N/A")
         
         GUI.txtPumpPower.SetValue("%0.2f" % (Cycle.Pump.W ))
         GUI.txtPumpDP.SetValue("%0.2f" % (Cycle.Pump.DP_g ))
@@ -381,199 +375,67 @@ def CycleOutputs2GUI(GUI,Cycle):
             raise ValueError('Secondary loop system must have a coaxial or PHE heat exchanger')
 
 def GUI2SecondaryCycleInputs(GUI):
-    #Create the basic structure of the DXCycle
     Cycle=SecondaryCycleClass()
-    
-    Cycle.Mode='AC'
-    Cycle.Ref=str(GUI.cmbRefrigerant.GetValue())
-    Cycle.SecLoopFluid=str(GUI.cmbSecFluid.GetValue())
-    
-    
-            
-    M=[0,0,0,0,0,0,0,0,0,0] #Empty list
-    M[0]=float(GUI.txtCompM1.GetValue())
-    M[1]=float(GUI.txtCompM2.GetValue())
-    M[2]=float(GUI.txtCompM3.GetValue())
-    M[3]=float(GUI.txtCompM4.GetValue())
-    M[4]=float(GUI.txtCompM5.GetValue())
-    M[5]=float(GUI.txtCompM6.GetValue())
-    M[6]=float(GUI.txtCompM7.GetValue())
-    M[7]=float(GUI.txtCompM8.GetValue())
-    M[8]=float(GUI.txtCompM9.GetValue())
-    M[9]=float(GUI.txtCompM10.GetValue())
-    
-    P=[0,0,0,0,0,0,0,0,0,0] #Empty list
-    P[0]=float(GUI.txtCompP1.GetValue())
-    P[1]=float(GUI.txtCompP2.GetValue())
-    P[2]=float(GUI.txtCompP3.GetValue())
-    P[3]=float(GUI.txtCompP4.GetValue())
-    P[4]=float(GUI.txtCompP5.GetValue())
-    P[5]=float(GUI.txtCompP6.GetValue())
-    P[6]=float(GUI.txtCompP7.GetValue())
-    P[7]=float(GUI.txtCompP8.GetValue())
-    P[8]=float(GUI.txtCompP9.GetValue())
-    P[9]=float(GUI.txtCompP10.GetValue())
-    
-    Cycle.Compressor.M=M
-    Cycle.Compressor.P=P
+    _set_common(Cycle, GUI)
+    Cycle.CycleType='Secondary'
+    fluid, frac = SEC_FLUIDS[str(GUI.cmbSecFluid.GetValue())]
+    Cycle.SecLoopFluid = fluid
+    Cycle.Backend_SLF = 'INCOMP'
+    if frac is not None:
+        Cycle.MassFrac_SLF = frac
+    Cycle.IHXType = 'Coaxial' if GUI.optIHXUseCoaxial.GetValue() else 'PHE'
+    Cycle.DT_sh = _f(GUI.txtCycleDTsh)
+    Cycle.Update()
+    _set_charge_correction(Cycle)
+    _set_compressor(Cycle, GUI)
 
-    Cycle.Compressor.fp                 =float(GUI.txtCompfp.GetValue())
-    Cycle.Compressor.Vdot_ratio         =float(GUI.txtCompVdot_ratio.GetValue())
-    
-    
-    Cycle.CoolingCoil.Fins.Air.Vdot_ha   =float(GUI.txtCoolingCoilAirVdot.GetValue())
-    Cycle.CoolingCoil.Fins.Air.Tdb       =float(GUI.txtCoolingCoilAirTdb.GetValue())
-    Cycle.CoolingCoil.Fins.Air.p         =float(GUI.txtCoolingCoilAirp.GetValue())
-    Cycle.CoolingCoil.Fins.Air.RH        =float(GUI.txtCoolingCoilAirRH.GetValue())
-    Cycle.CoolingCoil.Fins.Air.Tmean      =float(GUI.txtCoolingCoilAirTdb.GetValue())
-    Cycle.CoolingCoil.Fins.Air.RHmean     =float(GUI.txtCoolingCoilAirRH.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.NTubes_per_bank  =float(GUI.txtCoolingCoilTubesNtubes.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.Nbank   =float(GUI.txtCoolingCoilTubesNbank.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.Ltube   =float(GUI.txtCoolingCoilTubesL.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.OD      =float(GUI.txtCoolingCoilTubesOD.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.ID      =float(GUI.txtCoolingCoilTubesID.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.Pl      =float(GUI.txtCoolingCoilTubesPl.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.Pt      =float(GUI.txtCoolingCoilTubesPt.GetValue())
-    Cycle.CoolingCoil.Fins.Tubes.Ncircuits=float(GUI.txtCoolingCoilTubesNcircuit.GetValue())
-    Cycle.CoolingCoil.Fins.Fins.FPI      =float(GUI.txtCoolingCoilFinFPI.GetValue())
-    Cycle.CoolingCoil.Fins.Fins.Pd       =float(GUI.txtCoolingCoilFinpd.GetValue())
-    Cycle.CoolingCoil.Fins.Fins.xf       =float(GUI.txtCoolingCoilFinxf.GetValue())
-    Cycle.CoolingCoil.Fins.Fins.t        =float(GUI.txtCoolingCoilFint.GetValue())
-    Cycle.CoolingCoil.Fins.Fins.k_fin    =float(GUI.txtCoolingCoilFink.GetValue())
-    Cycle.CoolingCoil.Fins.Air.FanPower  =float(GUI.txtCoolingCoilPower.GetValue())
-    Cycle.CoolingCoil.Verbosity           =0
-    Cycle.CoolingCoil.pin_g               =float(GUI.txtPumpp.GetValue())
-    Cycle.CoolingCoil.Ref_g               =str(GUI.cmbSecFluid.GetValue())
-    
-    Cycle.Pump.mdot_g                    =float(GUI.txtPumpmdot.GetValue())
-    Cycle.Pump.eta                       =float(GUI.txtPumpEfficiency.GetValue())
-    Cycle.Pump.pin_g                     =float(GUI.txtPumpp.GetValue())
-    Cycle.Pump.Ref_g                     =str(GUI.cmbSecFluid.GetValue())
-    
-    Cycle.LineSetSupply.L                 =float(GUI.txtLineSetL.GetValue())
-    Cycle.LineSetSupply.OD                =float(GUI.txtLineSetOD_supply.GetValue())
-    Cycle.LineSetSupply.ID                =float(GUI.txtLineSetID_supply.GetValue())
-    Cycle.LineSetSupply.t_insul           =float(GUI.txtLineSetInsult.GetValue())
-    Cycle.LineSetSupply.k_tube            =float(GUI.txtLineSetTubek.GetValue())
-    Cycle.LineSetSupply.k_insul           =float(GUI.txtLineSetInsulk.GetValue())
-    Cycle.LineSetSupply.h_air             =float(GUI.txtLineSeth_air.GetValue())
-    Cycle.LineSetSupply.T_air             =float(GUI.txtLineSetT_air.GetValue())
-    Cycle.LineSetSupply.Ref               =str(GUI.cmbSecFluid.GetValue())
-    Cycle.LineSetSupply.pin               =float(GUI.txtPumpp.GetValue())
-    
-    Cycle.LineSetReturn.L                 =float(GUI.txtLineSetL.GetValue())
-    Cycle.LineSetReturn.OD                =float(GUI.txtLineSetOD_supply.GetValue())
-    Cycle.LineSetReturn.ID                =float(GUI.txtLineSetID_supply.GetValue())
-    Cycle.LineSetReturn.t_insul           =float(GUI.txtLineSetInsult.GetValue())
-    Cycle.LineSetReturn.k_tube            =float(GUI.txtLineSetTubek.GetValue())
-    Cycle.LineSetReturn.k_insul           =float(GUI.txtLineSetInsulk.GetValue())
-    Cycle.LineSetReturn.h_air             =float(GUI.txtLineSeth_air.GetValue())
-    Cycle.LineSetReturn.T_air             =float(GUI.txtLineSetT_air.GetValue())
-    Cycle.LineSetReturn.Ref               =str(GUI.cmbSecFluid.GetValue())
-    Cycle.LineSetReturn.pin               =float(GUI.txtPumpp.GetValue())
-    
-    if GUI.optIHXUseCoaxial.GetValue()==1:
-        Cycle.CoaxialIHX.ID_i                =float(GUI.txtIHXTubeID.GetValue())
-        Cycle.CoaxialIHX.OD_i                =float(GUI.txtIHXAnnID.GetValue())
-        Cycle.CoaxialIHX.ID_o                =float(GUI.txtIHXAnnOD.GetValue())
-        Cycle.CoaxialIHX.L                   =float(GUI.txtIHXLength.GetValue())
-        Cycle.CoaxialIHX.pin_g               =float(GUI.txtPumpp.GetValue())
-        Cycle.CoaxialIHX.Ref_g               =str(GUI.cmbSecFluid.GetValue())
-        Cycle.CoaxialIHX.Ref_r               =str(GUI.cmbRefrigerant.GetValue())
-        Cycle.CoaxialIHX.Verbosity           =0
-        Cycle.IHXType                        ='Coaxial'
-    else: 
-        Cycle.PHEIHX.Bp                      =float(GUI.txtIHXPlateBp.GetValue())
-        Cycle.PHEIHX.Lp                      =float(GUI.txtIHXPlateLp.GetValue())
-        Cycle.PHEIHX.Nplates                 =int(GUI.txtIHXPlateN.GetValue())
-        Cycle.PHEIHX.PlateAmplitude          =float(GUI.txtIHXPlateAmplitude.GetValue())
-        Cycle.PHEIHX.PlateThickness          =float(GUI.txtIHXPlateThickness.GetValue())
-        Cycle.PHEIHX.PlateConductivity       =float(GUI.txtIHXPlateConductivity.GetValue())
-        Cycle.PHEIHX.PlateWavelength         =float(GUI.txtIHXPlateWavelength.GetValue())
-        Cycle.PHEIHX.InclinationAngle        =float(GUI.txtIHXInclinationAngle.GetValue())/180.0*pi
-        Cycle.IHXType                        ='PHE'
-        Cycle.PHEIHX.Verbosity               =0
-        Cycle.PHEIHX.DT_sh               =float(GUI.txtCycleDTsh.GetValue())
-
-        if GUI.radIHXChannelSelect.GetSelection()==0:
-                Cycle.PHEIHX.MoreChannels='Hot'
-        elif GUI.radIHXChannelSelect.GetSelection()==1:
-            Cycle.PHEIHX.MoreChannels='Cold'
-        
-        if GUI.radCycleMode.GetStringSelection()=='Cooling Mode':
-            Cycle.PHEIHX.pin_h                   =Cycle.Pump.pin_g
-            Cycle.PHEIHX.Ref_c                   =str(GUI.cmbRefrigerant.GetValue())
-            Cycle.PHEIHX.Ref_h                   =str(GUI.cmbSecFluid.GetValue())
-        elif GUI.radCycleMode.GetStringSelection()=='Heating Mode':
-            Cycle.PHEIHX.pin_c                   =Cycle.Pump.pin_g
-            Cycle.PHEIHX.Ref_c                   =str(GUI.cmbSecFluid.GetValue())
-            Cycle.PHEIHX.Ref_h                   =str(GUI.cmbRefrigerant.GetValue())
-            
-    if GUI.radCycleMode.GetStringSelection()=='Cooling Mode':
-        Cycle.Condenser.Fins.Air.Vdot_ha    =float(GUI.txtCondenserAirVdot.GetValue())
-        Cycle.Condenser.Fins.Air.Tdb        =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Condenser.Fins.Air.p          =float(GUI.txtCondenserAirp.GetValue())
-        Cycle.Condenser.Fins.Air.RH         =float(GUI.txtCondenserAirRH.GetValue())
-        Cycle.Condenser.Fins.Air.Tmean      =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Condenser.Fins.Air.RHmean     =float(GUI.txtCondenserAirRH.GetValue())
-        
-        Cycle.Condenser.Fins.Tubes.NTubes_per_bank   =int(GUI.txtCondenserTubesNtubes.GetValue())
-        Cycle.Condenser.Fins.Tubes.Nbank    =int(GUI.txtCondenserTubesNbank.GetValue())
-        Cycle.Condenser.Fins.Tubes.Ltube    =float(GUI.txtCondenserTubesL.GetValue())
-        Cycle.Condenser.Fins.Tubes.OD       =float(GUI.txtCondenserTubesOD.GetValue())
-        Cycle.Condenser.Fins.Tubes.ID       =float(GUI.txtCondenserTubesID.GetValue())
-        Cycle.Condenser.Fins.Tubes.Pl       =float(GUI.txtCondenserTubesPl.GetValue())
-        Cycle.Condenser.Fins.Tubes.Pt       =float(GUI.txtCondenserTubesPt.GetValue())
-        Cycle.Condenser.Fins.Tubes.Ncircuits =int(GUI.txtCondenserTubesNcircuit.GetValue())
-        Cycle.Condenser.Fins.Fins.FPI       =float(GUI.txtCondenserFinFPI.GetValue())
-        Cycle.Condenser.Fins.Fins.Pd        =float(GUI.txtCondenserFinpd.GetValue())
-        Cycle.Condenser.Fins.Fins.xf        =float(GUI.txtCondenserFinxf.GetValue())
-        Cycle.Condenser.Fins.Fins.t         =float(GUI.txtCondenserFint.GetValue())
-        Cycle.Condenser.Fins.Fins.k_fin     =float(GUI.txtCondenserFink.GetValue())
-        Cycle.Condenser.Fins.Air.FanPower   =float(GUI.txtCondenserPower.GetValue())
-        Cycle.Condenser.Verbosity           =0
-    elif GUI.radCycleMode.GetStringSelection()=='Heating Mode':
-        #In heating mode, the "condenser" from cooling mode is the evaporator
-        Cycle.Evaporator.Fins.Air.Vdot_ha    =float(GUI.txtCondenserAirVdot.GetValue())
-        Cycle.Evaporator.Fins.Air.Tdb        =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Evaporator.Fins.Air.p          =float(GUI.txtCondenserAirp.GetValue())
-        Cycle.Evaporator.Fins.Air.RH         =float(GUI.txtCondenserAirRH.GetValue())
-        Cycle.Evaporator.Fins.Air.Tmean      =float(GUI.txtCondenserAirTdb.GetValue())
-        Cycle.Evaporator.Fins.Air.RHmean     =float(GUI.txtCondenserAirRH.GetValue())
-        
-        Cycle.Evaporator.Fins.Tubes.NTubes_per_bank   =int(GUI.txtCondenserTubesNtubes.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Nbank    =int(GUI.txtCondenserTubesNbank.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Ltube    =float(GUI.txtCondenserTubesL.GetValue())
-        Cycle.Evaporator.Fins.Tubes.OD       =float(GUI.txtCondenserTubesOD.GetValue())
-        Cycle.Evaporator.Fins.Tubes.ID       =float(GUI.txtCondenserTubesID.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Pl       =float(GUI.txtCondenserTubesPl.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Pt       =float(GUI.txtCondenserTubesPt.GetValue())
-        Cycle.Evaporator.Fins.Tubes.Ncircuits =int(GUI.txtCondenserTubesNcircuit.GetValue())
-        Cycle.Evaporator.Fins.Fins.FPI       =float(GUI.txtCondenserFinFPI.GetValue())
-        Cycle.Evaporator.Fins.Fins.Pd        =float(GUI.txtCondenserFinpd.GetValue())
-        Cycle.Evaporator.Fins.Fins.xf        =float(GUI.txtCondenserFinxf.GetValue())
-        Cycle.Evaporator.Fins.Fins.t         =float(GUI.txtCondenserFint.GetValue())
-        Cycle.Evaporator.Fins.Fins.k_fin     =float(GUI.txtCondenserFink.GetValue())
-        Cycle.Evaporator.Fins.Air.FanPower   =float(GUI.txtCondenserPower.GetValue())
-        Cycle.Evaporator.Verbosity           =0
-        
-        Cycle.Evaporator.DT_sh              =float(GUI.txtCycleDTsh.GetValue())
+    # Outdoor coil: condenser in cooling mode, evaporator in heating mode
+    if Cycle.Mode=='AC':
+        _set_coil(Cycle.Condenser, GUI, 'Condenser')
     else:
-        raise ValueError()
-    
-    
-    Cycle.Charge_target=float(GUI.txtCycleCharge.GetValue())
-    Cycle.DT_sc_target=float(GUI.txtCycleSubcooling.GetValue())
-    
-    Cycle.Verbosity = 10
-    Cycle.ParaPath = GUI.txtParaPath.GetValue()
-    
+        _set_coil(Cycle.Evaporator, GUI, 'Condenser')
+        Cycle.Evaporator.DT_sh = _f(GUI.txtCycleDTsh)
+
+    # Indoor secondary-fluid-to-air coil
+    _set_coil(Cycle.CoolingCoil, GUI, 'CoolingCoil')
+    Cycle.CoolingCoil.Update(pin_g=_kPa(GUI.txtPumpp), mdot_g=_f(GUI.txtPumpmdot), Verbosity=0)
+
+    Cycle.Pump.Update(eta=_f(GUI.txtPumpEfficiency), mdot_g=_f(GUI.txtPumpmdot), pin_g=_kPa(GUI.txtPumpp), Verbosity=0)
+
+    if Cycle.IHXType=='Coaxial':
+        Cycle.CoaxialIHX.Update(
+            ID_i=_f(GUI.txtIHXTubeID),
+            OD_i=_f(GUI.txtIHXAnnID),
+            ID_o=_f(GUI.txtIHXAnnOD),
+            L=_f(GUI.txtIHXLength),
+            Conductivity=237,  # tube wall [W/m-K]; the GUI has no field for it
+            pin_g=_kPa(GUI.txtPumpp),
+            Verbosity=0,
+        )
+    else:
+        params = dict(
+            HXType='Plate-HX',
+            Bp=_f(GUI.txtIHXPlateBp),
+            Lp=_f(GUI.txtIHXPlateLp),
+            Nplates=_i(GUI.txtIHXPlateN),
+            PlateAmplitude=_f(GUI.txtIHXPlateAmplitude),
+            PlateThickness=_f(GUI.txtIHXPlateThickness),
+            PlateConductivity=_f(GUI.txtIHXPlateConductivity),
+            Rp=1.0,  # surface roughness [microns]; the GUI has no field for it
+            PlateWavelength=_f(GUI.txtIHXPlateWavelength),
+            InclinationAngle=_f(GUI.txtIHXInclinationAngle)/180.0*pi,
+            MoreChannels='Hot' if GUI.radIHXChannelSelect.GetSelection()==0 else 'Cold',
+            Verbosity=0,
+        )
+        # The secondary fluid is the hot stream in cooling mode, the cold stream in heating mode
+        params['pin_h' if Cycle.Mode=='AC' else 'pin_c'] = _kPa(GUI.txtPumpp)
+        Cycle.PHEIHX.Update(**params)
+
+    # The GUI line set is the secondary-fluid loop; the refrigerant lines are not modelled
+    _set_lineset(Cycle.LineSetSupply, GUI, _f(GUI.txtLineSetOD_supply), _f(GUI.txtLineSetID_supply))
+    _set_lineset(Cycle.LineSetReturn, GUI, _f(GUI.txtLineSetOD_return), _f(GUI.txtLineSetID_return))
+    _set_unused_lineset(Cycle.LineSetLiquid)
+    _set_unused_lineset(Cycle.LineSetSuction, OD=0.01905, ID=0.017526)
+    _set_unused_lineset(Cycle.LineSetDischarge)
     return Cycle
-    
-if __name__=='__main__':
-    import sys,os
-    sys.path.append('..')
-    import SecondaryCycle
-    InputStructure=SecondaryCycle.CycleInputVals()
-    InputFile=os.path.join('configs','Default.cfg')
-    ConfigFile2InputFields(InputFile, InputStructure)
+

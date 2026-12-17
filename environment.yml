@@ -1,10 +1,13 @@
-name: achp_build
+name: achp
+channels:
+  - conda-forge
 dependencies:
-  - python=3.5
-  - numpy
-  - scipy
-  - matplotlib
-  - IPython
+  - python>=3.14
+  - numpy>=1.26
+  - scipy>=1.11
+  - matplotlib>=3.8
+  - pip
   - pip:
-    - CoolProp
+    - CoolProp>=6.6
     - sphinx
+    - -e .[dev]

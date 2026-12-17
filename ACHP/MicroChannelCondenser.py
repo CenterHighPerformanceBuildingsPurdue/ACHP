@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 from math import pi,log,exp
 from CoolProp.CoolProp import HAPropsSI
 from ACHP.Correlations import f_h_1phase_MicroTube,KM_Cond_Average,TwoPhaseDensity,AccelPressureDrop 
@@ -7,11 +6,11 @@ from scipy.optimize import brentq, fsolve
 from ACHP.ACHPTools import ValidateFields
 import CoolProp as CP
 
-class FinVals():
+class FinVals:
     def __init__(self):
         pass
     
-class MicroCondenserClass():
+class MicroCondenserClass:
     def __init__(self,**kwargs):
         #Load the parameters passed in
         # using the dictionary
@@ -291,7 +290,7 @@ class MicroCondenserClass():
         AS.update(CP.PT_INPUTS, self.psat_r, (self.Tin_r+Tdew)/2.0)
         rho_superheat=AS.rhomass() #[kg/m^3]
         #Pressure drop calculations for superheated refrigerant
-        v_r=1./rho_superheat;
+        v_r=1./rho_superheat
         #Pressure gradient using Darcy friction factor
         dpdz_r=-self.f_r_superheat*v_r*self.G_r**2/(2.*self.Dh) #Pressure gradient
         self.DP_r_superheat=dpdz_r*self.Lcircuit*self.w_superheat
@@ -331,13 +330,13 @@ class MicroCondenserClass():
         
         self.h_r_2phase=h_r_2phase*self.h_tp_tuning
 
-        UA_overall = 1 / (1 / (self.Fins.eta_a * self.Fins.h_a * self.Fins.A_a * self.h_a_tuning) + 1 / (self.h_r_2phase * self.A_r_wetted) + self.Rw);
-        self.epsilon_2phase=1-exp(-UA_overall/(self.mdot_da*self.Fins.cp_da));
-        self.w_2phase=-self.mdot_r*h_fg*(1.0-xout_r_2phase)/(self.mdot_da*self.Fins.cp_da*(self.Tin_a-Tsat_r)*self.epsilon_2phase);
+        UA_overall = 1 / (1 / (self.Fins.eta_a * self.Fins.h_a * self.Fins.A_a * self.h_a_tuning) + 1 / (self.h_r_2phase * self.A_r_wetted) + self.Rw)
+        self.epsilon_2phase=1-exp(-UA_overall/(self.mdot_da*self.Fins.cp_da))
+        self.w_2phase=-self.mdot_r*h_fg*(1.0-xout_r_2phase)/(self.mdot_da*self.Fins.cp_da*(self.Tin_a-Tsat_r)*self.epsilon_2phase)
 
         #Positive Q is heat input to the refrigerant, negative Q is heat output from refrigerant. 
         #Heat is removed here from the refrigerant since it is condensing
-        self.Q_2phase = self.epsilon_2phase * self.Fins.cp_da* self.mdot_da * self.w_2phase * (self.Tin_a-Tsat_r);
+        self.Q_2phase = self.epsilon_2phase * self.Fins.cp_da* self.mdot_da * self.w_2phase * (self.Tin_a-Tsat_r)
         
         self.xout_2phase=xout_r_2phase
         

@@ -1,5 +1,7 @@
 
-import wx,os
+import wx
+import os
+from guipaths import resource
 
 # This file takes the place of wxGlade and is used to form the USER interface
 # using the wxPython wrappers of wxWidgets objects
@@ -7,7 +9,7 @@ import wx,os
 
 def LoadParametricParams(path):
     paramsList=[]
-    lines=open(path,'r').readlines()
+    lines=open(path).readlines()
     for line in lines:
         #Strip whitespace
         line=line.strip()
@@ -26,8 +28,8 @@ def LoadGUI(self):
     from PlotCycleOutputsPanel import PlotCycleOutputsPanel
     from MPLPanel import MPLPanel
     
-    _icon = wx.EmptyIcon()
-    _icon.CopyFromBitmap(wx.Bitmap(os.path.join('imgs','sc.ico'), wx.BITMAP_TYPE_ANY))
+    _icon = wx.Icon()
+    _icon.CopyFromBitmap(wx.Bitmap(resource('imgs','sc.ico'), wx.BITMAP_TYPE_ANY))
     self.SetIcon(_icon)
     
     def MenuBar(self):
@@ -39,22 +41,22 @@ def LoadGUI(self):
         self.MenuBar = wx.MenuBar()
         
         self.File = wx.Menu()
-        self.FileSave = wx.MenuItem(self.File, wx.NewId(), "Save Config File...\tCtrl+S", "", wx.ITEM_NORMAL)
-        self.File.AppendItem(self.FileSave)
-        self.FileOpen = wx.MenuItem(self.File, wx.NewId(), "Open Config File...\tCtrl+O", "", wx.ITEM_NORMAL)
-        self.File.AppendItem(self.FileOpen)
-        self.menuFileQuit = wx.MenuItem(self.File, wx.NewId(), "Quit\tCtrl+Q", "", wx.ITEM_NORMAL)
-        self.File.AppendItem(self.menuFileQuit)
+        self.FileSave = wx.MenuItem(self.File, wx.NewIdRef(), "Save Config File...\tCtrl+S", "", wx.ITEM_NORMAL)
+        self.File.Append(self.FileSave)
+        self.FileOpen = wx.MenuItem(self.File, wx.NewIdRef(), "Open Config File...\tCtrl+O", "", wx.ITEM_NORMAL)
+        self.File.Append(self.FileOpen)
+        self.menuFileQuit = wx.MenuItem(self.File, wx.NewIdRef(), "Quit\tCtrl+Q", "", wx.ITEM_NORMAL)
+        self.File.Append(self.menuFileQuit)
         self.MenuBar.Append(self.File, "File")
         
         self.Solve = wx.Menu()
-        self.SolveSolve = wx.MenuItem(self.Solve, wx.NewId(), "Solve\tF5", "", wx.ITEM_NORMAL)
-        self.Solve.AppendItem(self.SolveSolve)
+        self.SolveSolve = wx.MenuItem(self.Solve, wx.NewIdRef(), "Solve\tF5", "", wx.ITEM_NORMAL)
+        self.Solve.Append(self.SolveSolve)
         self.MenuBar.Append(self.Solve, "Solve")
         
         self.Help = wx.Menu()
-        self.HelpHelp = wx.MenuItem(self.Help, wx.NewId(), "Help...\tCtrl+H", "", wx.ITEM_NORMAL)
-        self.Help.AppendItem(self.HelpHelp)
+        self.HelpHelp = wx.MenuItem(self.Help, wx.NewIdRef(), "Help...\tCtrl+H", "", wx.ITEM_NORMAL)
+        self.Help.Append(self.HelpHelp)
         self.MenuBar.Append(self.Help, "Help")
         
         #Actually set it
@@ -148,15 +150,15 @@ def LoadGUI(self):
         hboxMainInputs = wx.GridBagSizer()
         
         self.lblPrimaryCycleInputs = wx.StaticText(self.CycleInputsPanel, label="Primary Cycle")
-        self.lblPrimaryCycleInputs.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblPrimaryCycleInputs.SetFont(wx.Font(wx.FontInfo().Bold()))
         hboxMainInputs.Add(self.lblPrimaryCycleInputs,pos=(0,0))
         
         self.lblSecondaryCycleInputs = wx.StaticText(self.CycleInputsPanel, label="Secondary Cycle")
-        self.lblSecondaryCycleInputs.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblSecondaryCycleInputs.SetFont(wx.Font(wx.FontInfo().Bold()))
         hboxMainInputs.Add(self.lblSecondaryCycleInputs,pos=(0,3))
         
         self.lblCycleMode = wx.StaticText(self.CycleInputsPanel, label="Cycle Mode")
-        self.lblCycleMode.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCycleMode.SetFont(wx.Font(wx.FontInfo().Bold()))
         hboxMainInputs.Add(self.lblCycleMode,pos=(0,5))
         
         self.radCycleMode = wx.RadioBox(self.CycleInputsPanel, -1, "", choices=["Cooling Mode","Heating Mode"], majorDimension=0, style=wx.RA_SPECIFY_ROWS)        
@@ -197,7 +199,7 @@ def LoadGUI(self):
                      ])
         hboxMainInputs.Add(fgsSecondaryInputs, pos=(2,3))
         
-        self.bmpCycle = wx.StaticBitmap(self.CycleInputsPanel, -1, wx.Bitmap(os.path.join('imgs','Secondary-Cycle-AC.png'), wx.BITMAP_TYPE_ANY))
+        self.bmpCycle = wx.StaticBitmap(self.CycleInputsPanel, -1, wx.Bitmap(resource('imgs','Secondary-Cycle-AC.png'), wx.BITMAP_TYPE_ANY))
         hboxMainInputs.Add(self.bmpCycle, pos=(5,0),span=(5,20))
         
         listREFPROP=["REFPROP-1BUTENE","REFPROP-ACETONE",
@@ -238,7 +240,7 @@ def LoadGUI(self):
         
         
         self.lblPumpInputs = wx.StaticText(self.PumpIHXInputsPanel, label="Pump Inputs")
-        self.lblPumpInputs.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblPumpInputs.SetFont(wx.Font(wx.FontInfo().Bold()))
         hboxPumpIHXInputs.Add(self.lblPumpInputs,pos=(0,0))
         
         self.lineCoolingCoil1=wx.StaticLine(self.PumpIHXInputsPanel, -1)
@@ -247,13 +249,13 @@ def LoadGUI(self):
         
         self.lblPumpp = wx.StaticText(self.PumpIHXInputsPanel, -1, "Nominal Loop Pressure [kPa]")
         self.txtPumpp = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "200")
-        self.lblPumpp.SetToolTipString("Pressure of the secondary loop.  Not currently used since properties are only a function of temperature.")
+        self.lblPumpp.SetToolTip("Pressure of the secondary loop.  Not currently used since properties are only a function of temperature.")
         self.lblPumpmdot = wx.StaticText(self.PumpIHXInputsPanel, -1, "Mass Flow Rate [kg/s]")
         self.txtPumpmdot = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "0.38")
-        self.lblPumpmdot.SetToolTipString("Mass flow rate of secondary fluid")
+        self.lblPumpmdot.SetToolTip("Mass flow rate of secondary fluid")
         self.lblPumpEfficiency = wx.StaticText(self.PumpIHXInputsPanel, -1, "Overall Efficiency (Motor+Pump) [-]")
         self.txtPumpEfficiency = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "0.5")
-        self.lblPumpEfficiency.SetToolTipString("Combined efficiency of motor and pump set")
+        self.lblPumpEfficiency.SetToolTip("Combined efficiency of motor and pump set")
         self.lblPumpEfficiency.SetMinSize((180, -1))
 
         fgsPumpInputs = wx.FlexGridSizer(3, 2, 3, 5)
@@ -273,15 +275,15 @@ def LoadGUI(self):
         self.txtIHXAnnID = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "0.03415")
         self.lblIHXTubeID = wx.StaticText(self.PumpIHXInputsPanel, -1, "Tube ID [m]")
         self.txtIHXTubeID = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "0.0278")
-        self.lblIHXLength.SetToolTipString("Length of the internal heat exchanger")
-        self.lblIHXAnnOD.SetToolTipString("Outer diameter of the wetted portion of the annulus")
-        self.lblIHXAnnID.SetToolTipString("Inner diameter of the wetted portion of the annulus")
-        self.lblIHXTubeID.SetToolTipString("Inner diameter of the tube at the center of the IHX")
+        self.lblIHXLength.SetToolTip("Length of the internal heat exchanger")
+        self.lblIHXAnnOD.SetToolTip("Outer diameter of the wetted portion of the annulus")
+        self.lblIHXAnnID.SetToolTip("Inner diameter of the wetted portion of the annulus")
+        self.lblIHXTubeID.SetToolTip("Inner diameter of the tube at the center of the IHX")
         
         self.optIHXUsePHE = wx.RadioButton(self.PumpIHXInputsPanel, -1, "Use Plate IHX")
-        self.lblIHXPlateBp = wx.StaticText(self.PumpIHXInputsPanel, -1, "Width [-]")
+        self.lblIHXPlateBp = wx.StaticText(self.PumpIHXInputsPanel, -1, "Width [m]")
         self.txtIHXPlateBp = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "0.117")
-        self.lblIHXPlateLp = wx.StaticText(self.PumpIHXInputsPanel, -1, "Port-Port centerline distance [-]")
+        self.lblIHXPlateLp = wx.StaticText(self.PumpIHXInputsPanel, -1, "Port-Port centerline distance [m]")
         self.txtIHXPlateLp = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "0.300")
         self.lblIHXPlateN = wx.StaticText(self.PumpIHXInputsPanel, -1, "Number of plates [-]")
         self.txtIHXPlateN = wx.TextCtrl(self.PumpIHXInputsPanel, -1, "10")
@@ -298,7 +300,7 @@ def LoadGUI(self):
         self.radIHXChannelSelect = wx.RadioBox(self.PumpIHXInputsPanel, -1, "Additional Channel", choices=["Hot","Cold"], majorDimension=0, style=wx.RA_SPECIFY_ROWS)
         
         self.lblPumpInputs = wx.StaticText(self.PumpIHXInputsPanel, label="IHX Inputs")
-        self.lblPumpInputs.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblPumpInputs.SetFont(wx.Font(wx.FontInfo().Bold()))
         hboxPumpIHXInputs.Add(self.lblPumpInputs,pos=(3,0))
         
         self.lineCoolingCoil1=wx.StaticLine(self.PumpIHXInputsPanel, -1)
@@ -328,7 +330,7 @@ def LoadGUI(self):
                      ])
         hboxPumpIHXInputs.Add(fgsPlateIHXInputs, pos=(5,3))
         
-        self.bmpIHXSchem = wx.StaticBitmap(self.PumpIHXInputsPanel, -1, wx.Bitmap(os.path.join('imgs','IHX.png'), wx.BITMAP_TYPE_ANY))
+        self.bmpIHXSchem = wx.StaticBitmap(self.PumpIHXInputsPanel, -1, wx.Bitmap(resource('imgs','IHX.png'), wx.BITMAP_TYPE_ANY))
         hboxPumpIHXInputs.Add(self.bmpIHXSchem,pos=(6,0))
         
         self.PumpIHXInputsPanel.SetSizer(hboxPumpIHXInputs)      
@@ -340,7 +342,7 @@ def LoadGUI(self):
         sizerCoolingCoilInputs = wx.GridBagSizer()
         
         self.lblCoolingCoilFins = wx.StaticText(self.CoolingCoilInputsPanel, -1, "Fins")
-        self.lblCoolingCoilFins.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCoolingCoilFins.SetFont(wx.Font(wx.FontInfo().Bold()))
         sizerCoolingCoilInputs.Add(self.lblCoolingCoilFins,pos=(0,0))
         
         self.lineCoolingCoil1=wx.StaticLine(self.CoolingCoilInputsPanel, -1)
@@ -381,23 +383,23 @@ def LoadGUI(self):
         
         #Tubes
         self.lblCoolingCoilFinType.SetMinSize((120, -1))
-        self.lblCoolingCoilFinType.SetToolTipString("The type of fins employed")
+        self.lblCoolingCoilFinType.SetToolTip("The type of fins employed")
         self.cmbCoolingCoilFinType.SetSelection(0)
-        self.lblCoolingCoilFinFPI.SetToolTipString("Number of fins per inch")
-        self.lblCoolingCoilFinpd.SetToolTipString("Twice the amplitude of the wave of the fin")
-        self.lblCoolingCoilFinxf.SetToolTipString("Half the wavelength of the wave of the fin")
-        self.lblCoolingCoilFint.SetToolTipString("Thickness of the fin")
-        self.lblCoolingCoilFink.SetToolTipString("Fin Conductivity")
+        self.lblCoolingCoilFinFPI.SetToolTip("Number of fins per inch")
+        self.lblCoolingCoilFinpd.SetToolTip("Twice the amplitude of the wave of the fin")
+        self.lblCoolingCoilFinxf.SetToolTip("Half the wavelength of the wave of the fin")
+        self.lblCoolingCoilFint.SetToolTip("Thickness of the fin")
+        self.lblCoolingCoilFink.SetToolTip("Fin Conductivity")
         self.cmbCoolingCoilFink.SetSelection(0)
         self.lblCoolingCoilTubesNtubes.SetMinSize((120, -1))
-        self.lblCoolingCoilTubesNtubes.SetToolTipString("Number of tubes per bank (AKA row) of the heat exchanger.  See circuiting figure for clarification")
-        self.lblCoolingCoilTubesNbank.SetToolTipString("Number of banks (AKA rows) of tubes in the heat exchanger (see coil circuiting diagram for clarification)")
-        self.lblCoolingCoilTubesL.SetToolTipString("Length of one tube.  If looking face-on at the coil installed in duct with the tubes horizontally, the width of the duct")
-        self.lblCoolingCoilTubesOD.SetToolTipString("Outer diameter of the tubes")
-        self.lblCoolingCoilTubesID.SetToolTipString("Inner diameter of the tubes")
-        self.lblCoolingCoilTubesPl.SetToolTipString("Longitudinal pitch of the tubes.  Also called horizontal pitch.  If you look edge-on at the coil with flow of air from left to right, the horizontal spacing between banks")
-        self.lblCoolingCoilTubesPt.SetToolTipString("Transverse pitch of tubes.  Also called vertical pitch.  Vertical spacing of tubes if looked at end-on with flow from left to right")
-        self.lblCoolingCoilTubesNcircuit.SetToolTipString("Number of circuits that the flow is distributed betwen for the working fluid.  See circuiting diagram for clarity")
+        self.lblCoolingCoilTubesNtubes.SetToolTip("Number of tubes per bank (AKA row) of the heat exchanger.  See circuiting figure for clarification")
+        self.lblCoolingCoilTubesNbank.SetToolTip("Number of banks (AKA rows) of tubes in the heat exchanger (see coil circuiting diagram for clarification)")
+        self.lblCoolingCoilTubesL.SetToolTip("Length of one tube.  If looking face-on at the coil installed in duct with the tubes horizontally, the width of the duct")
+        self.lblCoolingCoilTubesOD.SetToolTip("Outer diameter of the tubes")
+        self.lblCoolingCoilTubesID.SetToolTip("Inner diameter of the tubes")
+        self.lblCoolingCoilTubesPl.SetToolTip("Longitudinal pitch of the tubes.  Also called horizontal pitch.  If you look edge-on at the coil with flow of air from left to right, the horizontal spacing between banks")
+        self.lblCoolingCoilTubesPt.SetToolTip("Transverse pitch of tubes.  Also called vertical pitch.  Vertical spacing of tubes if looked at end-on with flow from left to right")
+        self.lblCoolingCoilTubesNcircuit.SetToolTip("Number of circuits that the flow is distributed betwen for the working fluid.  See circuiting diagram for clarity")
         
         fgsCoolingCoilInputs1 = wx.FlexGridSizer(6, 3, 2, 2)
         fgsCoolingCoilInputs1.AddMany([(self.lblCoolingCoilFinType), (self.cmbCoolingCoilFinType), ((0,0)),
@@ -410,11 +412,11 @@ def LoadGUI(self):
         fgsCoolingCoilInputs1.AddGrowableRow(2, 1)
         fgsCoolingCoilInputs1.AddGrowableCol(1, 1)
         sizerCoolingCoilInputs.Add(fgsCoolingCoilInputs1,pos=(2,0))
-        self.bmpCoolingCoilFins = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap("imgs/Fins.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCoolingCoilFins = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap(resource('imgs','Fins.png'), wx.BITMAP_TYPE_ANY))
         sizerCoolingCoilInputs.Add(self.bmpCoolingCoilFins,pos=(2,4))
         
         self.lblCoolingCoilTubes = wx.StaticText(self.CoolingCoilInputsPanel, -1, "Tubes")
-        self.lblCoolingCoilTubes.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCoolingCoilTubes.SetFont(wx.Font(wx.FontInfo().Bold()))
         sizerCoolingCoilInputs.Add(self.lblCoolingCoilTubes,pos=(3,0))
         
         self.lineCoolingCoil2=wx.StaticLine(self.CoolingCoilInputsPanel, -1)
@@ -435,7 +437,7 @@ def LoadGUI(self):
         fgsCoolingCoilInputs2.AddGrowableCol(1, 1)
         sizerCoolingCoilInputs.Add(fgsCoolingCoilInputs2,pos=(5,0))
         
-        self.bmpCoolingCoilTubes = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap("imgs/Tubes.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCoolingCoilTubes = wx.StaticBitmap(self.CoolingCoilInputsPanel, -1, wx.Bitmap(resource('imgs','Tubes.png'), wx.BITMAP_TYPE_ANY))
         sizerCoolingCoilInputs.Add(self.bmpCoolingCoilTubes,pos=(5,4))
         
         #Air         
@@ -450,14 +452,14 @@ def LoadGUI(self):
         self.lblCoolingCoilPower = wx.StaticText(self.CoolingCoilInputsPanel, -1, "Fan Power [W]")
         self.txtCoolingCoilPower = wx.TextCtrl(self.CoolingCoilInputsPanel, -1, "260")
         self.lblCoolingCoilAirVdot.SetMinSize((120, -1))
-        self.lblCoolingCoilAirVdot.SetToolTipString("Volumetric flow of humid air into the coil in cubic meters of air per second.")
-        self.lblCoolingCoilAirTdb.SetToolTipString("Dry bulb temperature")
-        self.lblCoolingCoilAirp.SetToolTipString("Ambient pressure (absolute)")
-        self.lblCoolingCoilAirRH.SetToolTipString("Relative humidity of the air from 0 to 1  (0% to 100% RH)")
-        self.lblCoolingCoilPower.SetToolTipString("Fan power of the blower")
+        self.lblCoolingCoilAirVdot.SetToolTip("Volumetric flow of humid air into the coil in cubic meters of air per second.")
+        self.lblCoolingCoilAirTdb.SetToolTip("Dry bulb temperature")
+        self.lblCoolingCoilAirp.SetToolTip("Ambient pressure (absolute)")
+        self.lblCoolingCoilAirRH.SetToolTip("Relative humidity of the air from 0 to 1  (0% to 100% RH)")
+        self.lblCoolingCoilPower.SetToolTip("Fan power of the blower")
 
         self.lblCoolingCoilAir = wx.StaticText(self.CoolingCoilInputsPanel, -1, "Air")
-        self.lblCoolingCoilAir.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCoolingCoilAir.SetFont(wx.Font(wx.FontInfo().Bold()))
         sizerCoolingCoilInputs.Add(self.lblCoolingCoilAir,pos=(6,0))
         
         self.lineCoolingCoil3=wx.StaticLine(self.CoolingCoilInputsPanel, -1)
@@ -484,7 +486,7 @@ def LoadGUI(self):
         sizerCondenserInputs = wx.GridBagSizer()
         
         self.lblCondenserFins = wx.StaticText(self.CondenserInputsPanel, -1, "Fins")
-        self.lblCondenserFins.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCondenserFins.SetFont(wx.Font(wx.FontInfo().Bold()))
         sizerCondenserInputs.Add(self.lblCondenserFins,pos=(0,0))
         
         self.lineCondenser1=wx.StaticLine(self.CondenserInputsPanel, -1)
@@ -504,14 +506,14 @@ def LoadGUI(self):
         self.txtCondenserFink = wx.TextCtrl(self.CondenserInputsPanel, -1, "237")
         self.cmbCondenserFink = wx.ComboBox(self.CondenserInputsPanel, -1, choices=["Aluminum", "Copper", "User Specified"], style=wx.CB_DROPDOWN|wx.CB_READONLY)
         self.lblCondenserFinType.SetMinSize((120, -1))
-        self.lblCondenserFinType.SetToolTipString("The type of fins employed")
+        self.lblCondenserFinType.SetToolTip("The type of fins employed")
         self.cmbCondenserFinType.SetSelection(0)
         self.cmbCondenserFink.SetSelection(0)
-        self.lblCondenserFinFPI.SetToolTipString("Number of fins per inch")
-        self.lblCondenserFinpd.SetToolTipString("Twice the amplitude of the wave of the fin")
-        self.lblCondenserFinxf.SetToolTipString("Half the wavelength of the wave of the fin")
-        self.lblCondenserFint.SetToolTipString("Thickness of the fin")
-        self.lblCondenserFink.SetToolTipString("Fin Conductivity")
+        self.lblCondenserFinFPI.SetToolTip("Number of fins per inch")
+        self.lblCondenserFinpd.SetToolTip("Twice the amplitude of the wave of the fin")
+        self.lblCondenserFinxf.SetToolTip("Half the wavelength of the wave of the fin")
+        self.lblCondenserFint.SetToolTip("Thickness of the fin")
+        self.lblCondenserFink.SetToolTip("Fin Conductivity")
         
         fgsCondenserInputs1 = wx.FlexGridSizer(6, 3, 2, 2)
         fgsCondenserInputs1.AddMany([(self.lblCondenserFinType), (self.cmbCondenserFinType), ((0,0)),
@@ -524,11 +526,11 @@ def LoadGUI(self):
         fgsCondenserInputs1.AddGrowableRow(2, 1)
         fgsCondenserInputs1.AddGrowableCol(1, 1)
         sizerCondenserInputs.Add(fgsCondenserInputs1,pos=(2,0))
-        self.bmpCondenserFins = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap("imgs/Fins.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCondenserFins = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap(resource('imgs','Fins.png'), wx.BITMAP_TYPE_ANY))
         sizerCondenserInputs.Add(self.bmpCondenserFins,pos=(2,4))
         
         self.lblCondenserTubes = wx.StaticText(self.CondenserInputsPanel, -1, "Tubes")
-        self.lblCondenserTubes.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCondenserTubes.SetFont(wx.Font(wx.FontInfo().Bold()))
         sizerCondenserInputs.Add(self.lblCondenserTubes,pos=(3,0))
         
         self.lineCondenser2=wx.StaticLine(self.CondenserInputsPanel, -1)
@@ -552,14 +554,14 @@ def LoadGUI(self):
         self.txtCondenserTubesNcircuit = wx.TextCtrl(self.CondenserInputsPanel, -1, "5")
         self.cmdShowCondenserCircuits = wx.Button(self.CondenserInputsPanel, -1, "Show Circuits ...")       
         self.lblCondenserTubesNtubes.SetMinSize((120, -1))
-        self.lblCondenserTubesNtubes.SetToolTipString("Number of tubes per bank (AKA row) of the heat exchanger.  See circuiting figure for clarification")
-        self.lblCondenserTubesNbank.SetToolTipString("Number of banks (AKA rows) of tubes in the heat exchanger (see coil circuiting diagram for clarification)")
-        self.lblCondenserTubesL.SetToolTipString("Length of one tube.  If looking face-on at the coil installed in duct with the tubes horizontally, the width of the duct")
-        self.lblCondenserTubesOD.SetToolTipString("Outer diameter of the tubes")
-        self.lblCondenserTubesID.SetToolTipString("Inner diameter of the tubes")
-        self.lblCondenserTubesPl.SetToolTipString("Longitudinal pitch of the tubes.  Also called horizontal pitch.  If you look edge-on at the coil with flow of air from left to right, the horizontal spacing between banks")
-        self.lblCondenserTubesPt.SetToolTipString("Transverse pitch of tubes.  Also called vertical pitch.  Vertical spacing of tubes if looked at end-on with flow from left to right")
-        self.lblCondenserTubesNcircuit.SetToolTipString("Number of circuits that the flow is distributed betwen for the working fluid.  See circuiting diagram for clarity") 
+        self.lblCondenserTubesNtubes.SetToolTip("Number of tubes per bank (AKA row) of the heat exchanger.  See circuiting figure for clarification")
+        self.lblCondenserTubesNbank.SetToolTip("Number of banks (AKA rows) of tubes in the heat exchanger (see coil circuiting diagram for clarification)")
+        self.lblCondenserTubesL.SetToolTip("Length of one tube.  If looking face-on at the coil installed in duct with the tubes horizontally, the width of the duct")
+        self.lblCondenserTubesOD.SetToolTip("Outer diameter of the tubes")
+        self.lblCondenserTubesID.SetToolTip("Inner diameter of the tubes")
+        self.lblCondenserTubesPl.SetToolTip("Longitudinal pitch of the tubes.  Also called horizontal pitch.  If you look edge-on at the coil with flow of air from left to right, the horizontal spacing between banks")
+        self.lblCondenserTubesPt.SetToolTip("Transverse pitch of tubes.  Also called vertical pitch.  Vertical spacing of tubes if looked at end-on with flow from left to right")
+        self.lblCondenserTubesNcircuit.SetToolTip("Number of circuits that the flow is distributed betwen for the working fluid.  See circuiting diagram for clarity") 
         
         fgsCondenserInputs2 = wx.FlexGridSizer(8, 3, 2, 2)
         fgsCondenserInputs2.AddMany([
@@ -576,7 +578,7 @@ def LoadGUI(self):
         fgsCondenserInputs2.AddGrowableCol(1, 1)
         sizerCondenserInputs.Add(fgsCondenserInputs2,pos=(5,0))
         
-        self.bmpCondenserTubes = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap("imgs/Tubes.png", wx.BITMAP_TYPE_ANY))
+        self.bmpCondenserTubes = wx.StaticBitmap(self.CondenserInputsPanel, -1, wx.Bitmap(resource('imgs','Tubes.png'), wx.BITMAP_TYPE_ANY))
         sizerCondenserInputs.Add(self.bmpCondenserTubes,pos=(5,4))
 
         self.lblCondenserAirVdot = wx.StaticText(self.CondenserInputsPanel, -1, "Vdot air [m^3/s]")
@@ -590,14 +592,14 @@ def LoadGUI(self):
         self.lblCondenserPower = wx.StaticText(self.CondenserInputsPanel, -1, "Rated Fan Power [W]")
         self.txtCondenserPower = wx.TextCtrl(self.CondenserInputsPanel, -1, "438")
         self.lblCondenserAirVdot.SetMinSize((120, -1))
-        self.lblCondenserAirVdot.SetToolTipString("Volumetric flow of humid air into the coil in cubic meters of air per second.")
-        self.lblCondenserAirTdb.SetToolTipString("Dry bulb temperature")
-        self.lblCondenserAirp.SetToolTipString("Ambient pressure (absolute)")
-        self.lblCondenserAirRH.SetToolTipString("Relative humidity of the air from 0 to 1  (0% to 100% RH)")
-        self.lblCondenserPower.SetToolTipString("Fan power of the blower")
+        self.lblCondenserAirVdot.SetToolTip("Volumetric flow of humid air into the coil in cubic meters of air per second.")
+        self.lblCondenserAirTdb.SetToolTip("Dry bulb temperature")
+        self.lblCondenserAirp.SetToolTip("Ambient pressure (absolute)")
+        self.lblCondenserAirRH.SetToolTip("Relative humidity of the air from 0 to 1  (0% to 100% RH)")
+        self.lblCondenserPower.SetToolTip("Fan power of the blower")
 
         self.lblCondenserAir = wx.StaticText(self.CondenserInputsPanel, -1, "Air")
-        self.lblCondenserAir.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCondenserAir.SetFont(wx.Font(wx.FontInfo().Bold()))
         sizerCondenserInputs.Add(self.lblCondenserAir,pos=(6,0))
         
         self.lineCondenser3=wx.StaticLine(self.CondenserInputsPanel, -1)
@@ -621,7 +623,7 @@ def LoadGUI(self):
         self.sizerEvaporatorInputs = wx.GridBagSizer()
         
         self.lblEvaporatorFins = wx.StaticText(self.EvaporatorInputsPanel, -1, "Fins")
-        self.lblEvaporatorFins.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblEvaporatorFins.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerEvaporatorInputs.Add(self.lblEvaporatorFins,pos=(0,0))
         
         self.lineEvaporator1=wx.StaticLine(self.EvaporatorInputsPanel, -1)
@@ -640,14 +642,14 @@ def LoadGUI(self):
         self.lblEvaporatorFink = wx.StaticText(self.EvaporatorInputsPanel, -1, "k [W/m-K]")
         self.txtEvaporatorFink = wx.TextCtrl(self.EvaporatorInputsPanel, -1, "237")
         self.cmbEvaporatorFink = wx.ComboBox(self.EvaporatorInputsPanel, -1, choices=["Aluminum", "Copper", "User Specified"], style=wx.CB_DROPDOWN|wx.CB_READONLY)
-        self.lblEvaporatorFinType.SetToolTipString("The type of fins employed")
+        self.lblEvaporatorFinType.SetToolTip("The type of fins employed")
         self.cmbEvaporatorFinType.SetSelection(0)
-        self.lblEvaporatorFinFPI.SetToolTipString("Number of fins per inch")
-        self.lblEvaporatorFinpd.SetToolTipString("Twice the amplitude of the wave of the fin")
-        self.lblEvaporatorFinxf.SetToolTipString("Half the wavelength of the wave of the fin")
-        self.lblEvaporatorFint.SetToolTipString("Thickness of the fin")
+        self.lblEvaporatorFinFPI.SetToolTip("Number of fins per inch")
+        self.lblEvaporatorFinpd.SetToolTip("Twice the amplitude of the wave of the fin")
+        self.lblEvaporatorFinxf.SetToolTip("Half the wavelength of the wave of the fin")
+        self.lblEvaporatorFint.SetToolTip("Thickness of the fin")
         self.lblEvaporatorFink.SetMinSize((120, -1))
-        self.lblEvaporatorFink.SetToolTipString("Fin Conductivity")
+        self.lblEvaporatorFink.SetToolTip("Fin Conductivity")
         self.cmbEvaporatorFink.SetSelection(0)
 
         fgsEvaporatorInputs1 = wx.FlexGridSizer(6, 3, 2, 2)
@@ -661,11 +663,11 @@ def LoadGUI(self):
         fgsEvaporatorInputs1.AddGrowableRow(2, 1)
         fgsEvaporatorInputs1.AddGrowableCol(1, 1)
         self.sizerEvaporatorInputs.Add(fgsEvaporatorInputs1,pos=(2,0))
-        self.bmpEvaporatorFins = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap("imgs/Fins.png", wx.BITMAP_TYPE_ANY))
+        self.bmpEvaporatorFins = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap(resource('imgs','Fins.png'), wx.BITMAP_TYPE_ANY))
         self.sizerEvaporatorInputs.Add(self.bmpEvaporatorFins,pos=(2,4))
         
         self.lblEvaporatorTubes = wx.StaticText(self.EvaporatorInputsPanel, -1, "Tubes")
-        self.lblEvaporatorTubes.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblEvaporatorTubes.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerEvaporatorInputs.Add(self.lblEvaporatorTubes,pos=(3,0))
         
         self.lineEvaporator2=wx.StaticLine(self.EvaporatorInputsPanel, -1)
@@ -690,15 +692,15 @@ def LoadGUI(self):
         self.lblEvaporatorTubesNcircuit = wx.StaticText(self.EvaporatorInputsPanel, -1, "# circuit [-]")
         self.txtEvaporatorTubesNcircuit = wx.TextCtrl(self.EvaporatorInputsPanel, -1, "6")
         self.cmdShowEvaporatorCircuits = wx.Button(self.EvaporatorInputsPanel, -1, "Show Circuits ...")
-        self.lblEvaporatorTubesNtubes.SetToolTipString("Number of tubes per bank (AKA row) of the heat exchanger.  See circuiting figure for clarification")
-        self.lblEvaporatorTubesNbank.SetToolTipString("Number of banks (AKA rows) of tubes in the heat exchanger (see coil circuiting diagram for clarification)")
-        self.lblEvaporatorTubesL.SetToolTipString("Length of one tube.  If looking face-on at the coil installed in duct with the tubes horizontally, the width of the duct")
-        self.lblEvaporatorTubesOD.SetToolTipString("Outer diameter of the tubes")
-        self.lblEvaporatorTubesID.SetToolTipString("Inner diameter of the tubes")
-        self.lblEvaporatorTubesPl.SetToolTipString("Longitudinal pitch of the tubes.  Also called horizontal pitch.  If you look edge-on at the coil with flow of air from left to right, the horizontal spacing between banks")
+        self.lblEvaporatorTubesNtubes.SetToolTip("Number of tubes per bank (AKA row) of the heat exchanger.  See circuiting figure for clarification")
+        self.lblEvaporatorTubesNbank.SetToolTip("Number of banks (AKA rows) of tubes in the heat exchanger (see coil circuiting diagram for clarification)")
+        self.lblEvaporatorTubesL.SetToolTip("Length of one tube.  If looking face-on at the coil installed in duct with the tubes horizontally, the width of the duct")
+        self.lblEvaporatorTubesOD.SetToolTip("Outer diameter of the tubes")
+        self.lblEvaporatorTubesID.SetToolTip("Inner diameter of the tubes")
+        self.lblEvaporatorTubesPl.SetToolTip("Longitudinal pitch of the tubes.  Also called horizontal pitch.  If you look edge-on at the coil with flow of air from left to right, the horizontal spacing between banks")
         self.lblEvaporatorTubesPt.SetMinSize((120, -1))
-        self.lblEvaporatorTubesPt.SetToolTipString("Transverse pitch of tubes.  Also called vertical pitch.  Vertical spacing of tubes if looked at end-on with flow from left to right")
-        self.lblEvaporatorTubesNcircuit.SetToolTipString("Number of circuits that the flow is distributed betwen for the working fluid.  See circuiting diagram for clarity")
+        self.lblEvaporatorTubesPt.SetToolTip("Transverse pitch of tubes.  Also called vertical pitch.  Vertical spacing of tubes if looked at end-on with flow from left to right")
+        self.lblEvaporatorTubesNcircuit.SetToolTip("Number of circuits that the flow is distributed betwen for the working fluid.  See circuiting diagram for clarity")
 
         fgsEvaporatorInputs2 = wx.FlexGridSizer(8, 3, 2, 2)
         fgsEvaporatorInputs2.AddMany([
@@ -715,7 +717,7 @@ def LoadGUI(self):
         fgsEvaporatorInputs2.AddGrowableCol(1, 1)
         self.sizerEvaporatorInputs.Add(fgsEvaporatorInputs2,pos=(5,0))
         
-        self.bmpEvaporatorTubes = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap("imgs/Tubes.png", wx.BITMAP_TYPE_ANY))
+        self.bmpEvaporatorTubes = wx.StaticBitmap(self.EvaporatorInputsPanel, -1, wx.Bitmap(resource('imgs','Tubes.png'), wx.BITMAP_TYPE_ANY))
         self.sizerEvaporatorInputs.Add(self.bmpEvaporatorTubes,pos=(5,4))
                 
         self.lblEvaporatorAirVdot = wx.StaticText(self.EvaporatorInputsPanel, -1, "Vdot [m^3/s]")
@@ -729,15 +731,15 @@ def LoadGUI(self):
         self.lblEvaporatorPower = wx.StaticText(self.EvaporatorInputsPanel, -1, "Fan Power [W]")
         self.txtEvaporatorPower = wx.TextCtrl(self.EvaporatorInputsPanel, -1, "260")
         self.lblEvaporatorAirVdot.SetMinSize((120, -1))
-        self.lblEvaporatorAirVdot.SetToolTipString("Volumetric flow rate of air through indoor heat exchanger")
-        self.txtEvaporatorAirVdot.SetToolTipString("Volumetric flow of humid air into the coil in cubic meters of air per second.")
-        self.lblEvaporatorAirTdb.SetToolTipString("Dry bulb temperature")
-        self.lblEvaporatorAirp.SetToolTipString("Ambient pressure (absolute)")
-        self.lblEvaporatorAirRH.SetToolTipString("Relative humidity of the air from 0 to 1  (0% to 100% RH)")
-        self.lblEvaporatorPower.SetToolTipString("Fan power of the blower")
+        self.lblEvaporatorAirVdot.SetToolTip("Volumetric flow rate of air through indoor heat exchanger")
+        self.txtEvaporatorAirVdot.SetToolTip("Volumetric flow of humid air into the coil in cubic meters of air per second.")
+        self.lblEvaporatorAirTdb.SetToolTip("Dry bulb temperature")
+        self.lblEvaporatorAirp.SetToolTip("Ambient pressure (absolute)")
+        self.lblEvaporatorAirRH.SetToolTip("Relative humidity of the air from 0 to 1  (0% to 100% RH)")
+        self.lblEvaporatorPower.SetToolTip("Fan power of the blower")
 
         self.lblEvaporatorAir = wx.StaticText(self.EvaporatorInputsPanel, -1, "Air")
-        self.lblEvaporatorAir.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblEvaporatorAir.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerEvaporatorInputs.Add(self.lblEvaporatorAir,pos=(6,0))
         
         self.lineEvaporator3=wx.StaticLine(self.EvaporatorInputsPanel, -1)
@@ -757,7 +759,7 @@ def LoadGUI(self):
         
 
         self.lblEvaporatorRef = wx.StaticText(self.EvaporatorInputsPanel, -1, "Refrigerant")
-        self.lblEvaporatorRef.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblEvaporatorRef.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerEvaporatorInputs.Add(self.lblEvaporatorRef,pos=(6,4))
 
         self.lblEvaporatorDTsh = wx.StaticText(self.EvaporatorInputsPanel, -1, "Superheat [K]")
@@ -774,7 +776,7 @@ def LoadGUI(self):
         self.sizerCompressorInputs = wx.GridBagSizer()
         
         self.lblCompressor = wx.StaticText(self.CompressorInputsPanel, -1, "Compressor")
-        self.lblCompressor.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCompressor.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerCompressorInputs.Add(self.lblCompressor,pos=(0,0))
         
         self.lineCompressor1=wx.StaticLine(self.CompressorInputsPanel, -1)
@@ -784,8 +786,8 @@ def LoadGUI(self):
         self.txtCompfp = wx.TextCtrl(self.CompressorInputsPanel, -1, "0.15")
         self.lblCompVdot_ratio = wx.StaticText(self.CompressorInputsPanel, -1, "Compressor Displacement \nscale factor")
         self.txtCompVdot_ratio = wx.TextCtrl(self.CompressorInputsPanel, -1, "1.2")
-        self.lblCompfp.SetToolTipString("Fraction of the electrical power input which is lost to the ambient")
-        self.lblCompVdot_ratio.SetToolTipString("Scale factor to the compressor displacement")
+        self.lblCompfp.SetToolTip("Fraction of the electrical power input which is lost to the ambient")
+        self.lblCompVdot_ratio.SetToolTip("Scale factor to the compressor displacement")
         
         fgsCompressorInputs1 = wx.FlexGridSizer(2,2, 2, 2)
         fgsCompressorInputs1.AddMany([
@@ -795,7 +797,7 @@ def LoadGUI(self):
         self.sizerCompressorInputs.Add(fgsCompressorInputs1,pos=(2,0))
         
         self.lblCompressor2 = wx.StaticText(self.CompressorInputsPanel, -1, "Compressor Model")
-        self.lblCompressor2.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCompressor2.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerCompressorInputs.Add(self.lblCompressor2,pos=(3,0))
         
         self.lineCompressor2=wx.StaticLine(self.CompressorInputsPanel, -1)
@@ -850,9 +852,9 @@ def LoadGUI(self):
         self.txtCompCoeffsFile = wx.TextCtrl(self.CompressorInputsPanel, -1, "", style=wx.TE_READONLY)
         
         self.optCompMapModel.SetValue(1)
-        self.cmdLoadCoeffs.SetToolTipString("Load ARI coefficients from file")
-        self.cmdARIInfo.SetToolTipString("More information about the ARI correlation")
-        self.txtCompCoeffsFile.SetToolTipString("Currently loaded file")
+        self.cmdLoadCoeffs.SetToolTip("Load ARI coefficients from file")
+        self.cmdARIInfo.SetToolTip("More information about the ARI correlation")
+        self.txtCompCoeffsFile.SetToolTip("Currently loaded file")
         
         fgsCompressorInputs2 = wx.FlexGridSizer(13,4, 2, 2)
         fgsCompressorInputs2.AddMany([
@@ -910,7 +912,7 @@ def LoadGUI(self):
         self.sizerLineSetInputs=wx.GridBagSizer()
         
         self.lblLineSet = wx.StaticText(self.LineSetInputsPanel, -1, "Line Set")
-        self.lblLineSet.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblLineSet.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerLineSetInputs.Add(self.lblLineSet,pos=(0,0))
         
         self.lineLineSet1=wx.StaticLine(self.LineSetInputsPanel, -1)
@@ -939,17 +941,17 @@ def LoadGUI(self):
         self.txtLineSeth_air = wx.TextCtrl(self.LineSetInputsPanel, -1, "6")
         self.lblLineSetT_air = wx.StaticText(self.LineSetInputsPanel, -1, "Air Effective Temp [K]")
         self.txtLineSetT_air = wx.TextCtrl(self.LineSetInputsPanel, -1, "297")
-        self.lblLineSetL.SetToolTipString("Length of the tube from the condensing unit to the coil installed indoors in the duct work.  ")
-        self.lblLineSetOD_supply.SetToolTipString("Outer diameter of the liquid line for DX systems, supply line for secondary systems")
-        self.lblLineSetID_supply.SetToolTipString("Inner diameter of the suction line for DX systems, return line for secondary systems")
-        self.lblLineSetOD_return.SetToolTipString("Outer diameter of the suction line for DX systems, return line for secondary systems")
-        self.lblLineSetID_return.SetToolTipString("Inner diameter of the suction line for DX systems, return line for secondary systems")
-        self.lblLineSetTubek.SetToolTipString("Tube Conductivity")
-        self.lblLineSetInsult.SetToolTipString("Thickness of the insulation")
-        self.lblLineSetInsulk.SetToolTipString("Thermal conductivity of the insulation")
+        self.lblLineSetL.SetToolTip("Length of the tube from the condensing unit to the coil installed indoors in the duct work.  ")
+        self.lblLineSetOD_supply.SetToolTip("Outer diameter of the liquid line for DX systems, supply line for secondary systems")
+        self.lblLineSetID_supply.SetToolTip("Inner diameter of the suction line for DX systems, return line for secondary systems")
+        self.lblLineSetOD_return.SetToolTip("Outer diameter of the suction line for DX systems, return line for secondary systems")
+        self.lblLineSetID_return.SetToolTip("Inner diameter of the suction line for DX systems, return line for secondary systems")
+        self.lblLineSetTubek.SetToolTip("Tube Conductivity")
+        self.lblLineSetInsult.SetToolTip("Thickness of the insulation")
+        self.lblLineSetInsulk.SetToolTip("Thermal conductivity of the insulation")
         self.cmbLineSetInsulk.SetSelection(0)
-        self.lblLineSeth_air.SetToolTipString("Combined heat transfer coefficient for radiation and convection")
-        self.lblLineSetT_air.SetToolTipString("Effective temperature of the environment that the line set interacts with thermally")
+        self.lblLineSeth_air.SetToolTip("Combined heat transfer coefficient for radiation and convection")
+        self.lblLineSetT_air.SetToolTip("Effective temperature of the environment that the line set interacts with thermally")
         
         fgsLineSetInputs1 = wx.FlexGridSizer(10,3, 2, 2)
         fgsLineSetInputs1.AddMany([
@@ -967,7 +969,7 @@ def LoadGUI(self):
             ])
         self.sizerLineSetInputs.Add(fgsLineSetInputs1,pos=(2,0))
         
-        self.bmpLineSet = wx.StaticBitmap(self.LineSetInputsPanel, -1, wx.Bitmap(os.path.join('imgs','LineSet.png'), wx.BITMAP_TYPE_ANY))
+        self.bmpLineSet = wx.StaticBitmap(self.LineSetInputsPanel, -1, wx.Bitmap(resource('imgs','LineSet.png'), wx.BITMAP_TYPE_ANY))
         self.sizerLineSetInputs.Add(self.bmpLineSet,pos=(2,1))
         
         self.LineSetInputsPanel.SetSizer(self.sizerLineSetInputs)
@@ -1008,7 +1010,7 @@ def LoadGUI(self):
         self.cmdSelectParaPath = wx.Button(self.SolverMethodPanel, -1, "Select ...")
         
         #Load up the list of possible parametric variables
-        paramsList=LoadParametricParams(os.path.join('parametric','params.txt'))
+        paramsList=LoadParametricParams(resource('parametric','params.txt'))
         
         self.ParamUnits={}
         self.ParamVariables={}
@@ -1042,7 +1044,7 @@ def LoadGUI(self):
         self.sizerMainCycleOutputs=wx.GridBagSizer()
         
         self.lblMainCycleOutputs = wx.StaticText(self.MainCycleOutputsPanel, -1, "Main Outputs")
-        self.lblMainCycleOutputs.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblMainCycleOutputs.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerMainCycleOutputs.Add(self.lblMainCycleOutputs,pos=(0,0))
         
         self.lineMainCycleOutputs=wx.StaticLine(self.MainCycleOutputsPanel, -1)
@@ -1086,19 +1088,19 @@ def LoadGUI(self):
     def PlotsOutputs(self):
         fgsTsPlot = wx.BoxSizer(wx.VERTICAL)
         self.pltTs = MPLPanel(self.TsPlotPanel, -1)
-        fgsTsPlot.Add((self.pltTs))
+        fgsTsPlot.Add(self.pltTs)
         self.TsPlotPanel.SetSizer(fgsTsPlot)
         
         fgsPhPlot = wx.BoxSizer(wx.VERTICAL)
         self.pltPh = MPLPanel(self.phPlotPanel, -1)
-        fgsPhPlot.Add((self.pltPh))
+        fgsPhPlot.Add(self.pltPh)
         self.phPlotPanel.SetSizer(fgsPhPlot)
     def CompressorOutputs(self):
         self.sizerCompressorOutputs=wx.GridBagSizer()
         
         self.lblCompressor = wx.StaticText(self.CompressorOutputsPanel, -1, "Compressor")
-        self.lblCompressor.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
-        self.sizerCompressorOutputs.Add(self.lblLineSet,pos=(0,0))
+        self.lblCompressor.SetFont(wx.Font(wx.FontInfo().Bold()))
+        self.sizerCompressorOutputs.Add(self.lblCompressor,pos=(0,0))
         
         self.lineLineSet1=wx.StaticLine(self.CompressorOutputsPanel, -1)
         self.sizerCompressorOutputs.Add(self.lineLineSet1,pos=(1,0),span=(1,5),border=3,flag=wx.EXPAND|wx.BOTTOM)
@@ -1135,7 +1137,7 @@ def LoadGUI(self):
         self.sizerLineSetOutputs=wx.GridBagSizer()
         
         self.lblSupplyLineSet = wx.StaticText(self.LineSetOutputsPanel, -1, "Supply")
-        self.lblSupplyLineSet.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblSupplyLineSet.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerLineSetOutputs.Add(self.lblSupplyLineSet,pos=(0,0))
         
         self.lineLineSetOutputs1=wx.StaticLine(self.LineSetOutputsPanel, -1)
@@ -1169,7 +1171,7 @@ def LoadGUI(self):
         self.sizerLineSetOutputs.Add(fgsParaInputs1,pos=(3,0))
         
         self.lblReturnLineSet = wx.StaticText(self.LineSetOutputsPanel, -1, "Return")
-        self.lblReturnLineSet.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblReturnLineSet.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerLineSetOutputs.Add(self.lblReturnLineSet,pos=(0,1))
         
         self.lblLineSetReturnOutputsQ = wx.StaticText(self.LineSetOutputsPanel, -1, "Heat Transfer [W]")
@@ -1205,7 +1207,7 @@ def LoadGUI(self):
         self.sizerCondenserOutputs=wx.GridBagSizer()
         
         self.lblCondenserOutputs = wx.StaticText(self.CondenserOutputsPanel, -1, "Refrigerant-Side")
-        self.lblCondenserOutputs.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCondenserOutputs.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerCondenserOutputs.Add(self.lblCondenserOutputs,pos=(0,0))
         
         self.lineCondenserOutputs=wx.StaticLine(self.CondenserOutputsPanel, -1)
@@ -1278,7 +1280,7 @@ def LoadGUI(self):
         self.sizerCondenserOutputs.Add(fgsCondenserOutputs1,pos=(2,0))
         
         self.lblCondenserOutputs2 = wx.StaticText(self.CondenserOutputsPanel, -1, "Air-Side")
-        self.lblCondenserOutputs2.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCondenserOutputs2.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerCondenserOutputs.Add(self.lblCondenserOutputs2,pos=(0,1))
         
         self.lblCondenserAirh_a = wx.StaticText(self.CondenserOutputsPanel, -1, "Air Mean HTC [W/m^2]")
@@ -1308,7 +1310,7 @@ def LoadGUI(self):
         self.sizerCoolingCoilOutputs=wx.GridBagSizer()
         
         self.lblCoolingCoilOutputsGlycol = wx.StaticText(self.CoolingCoilOutputsPanel, -1, "Glycol-Side")
-        self.lblCoolingCoilOutputsGlycol.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCoolingCoilOutputsGlycol.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerCoolingCoilOutputs.Add(self.lblCoolingCoilOutputsGlycol,pos=(0,0))
         
         self.lineCoolingCoilOutputs=wx.StaticLine(self.CoolingCoilOutputsPanel, -1)
@@ -1340,7 +1342,7 @@ def LoadGUI(self):
         self.sizerCoolingCoilOutputs.Add(fgsCoolingCoil1,pos=(2,0))
         
         self.lblCoolingCoilOutputsAir = wx.StaticText(self.CoolingCoilOutputsPanel, -1, "Air-Side")
-        self.lblCoolingCoilOutputsAir.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblCoolingCoilOutputsAir.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerCoolingCoilOutputs.Add(self.lblCoolingCoilOutputsAir,pos=(0,1))
         
         self.lblCoolingCoilAirh_a = wx.StaticText(self.CoolingCoilOutputsPanel, -1, "Mean HTC [W/m^2]")
@@ -1379,7 +1381,7 @@ def LoadGUI(self):
         self.sizerEvaporatorOutputs=wx.GridBagSizer()
         
         self.lblEvaporatorOutputsRef = wx.StaticText(self.EvaporatorOutputsPanel, -1, "Refrigerant-Side")
-        self.lblEvaporatorOutputsRef.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblEvaporatorOutputsRef.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerEvaporatorOutputs.Add(self.lblEvaporatorOutputsRef,pos=(0,0))
         
         self.lineEvaporatorOutputs=wx.StaticLine(self.EvaporatorOutputsPanel, -1)
@@ -1446,7 +1448,7 @@ def LoadGUI(self):
         self.sizerEvaporatorOutputs.Add(fgsEvaporator1,pos=(2,0))
         
         self.lblEvaporatorOutputsAir = wx.StaticText(self.EvaporatorOutputsPanel, -1, "Air-Side")
-        self.lblEvaporatorOutputsAir.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblEvaporatorOutputsAir.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerEvaporatorOutputs.Add(self.lblEvaporatorOutputsAir,pos=(0,1))
         
         self.lblEvaporatorh_a = wx.StaticText(self.EvaporatorOutputsPanel, -1, "Mean HTC [W/m^2-K]")
@@ -1489,7 +1491,7 @@ def LoadGUI(self):
         self.sizerPumpIHXOutputs=wx.GridBagSizer()
         
         self.lblPumpIHXRef = wx.StaticText(self.PumpIHXOutputsPanel, -1, "IHX Refrigerant-Side")
-        self.lblPumpIHXRef.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblPumpIHXRef.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerPumpIHXOutputs.Add(self.lblPumpIHXRef,pos=(0,0))
         
         self.linePumpIHXOutputs=wx.StaticLine(self.PumpIHXOutputsPanel, -1)
@@ -1562,7 +1564,7 @@ def LoadGUI(self):
         self.sizerPumpIHXOutputs.Add(fgsPumpIHX1,pos=(2,0))
         
         self.lblPumpIHXGly = wx.StaticText(self.PumpIHXOutputsPanel, -1, "IHX Glycol-Side")
-        self.lblPumpIHXGly.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblPumpIHXGly.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerPumpIHXOutputs.Add(self.lblPumpIHXGly,pos=(0,1))
         
         self.lblIHXh_g = wx.StaticText(self.PumpIHXOutputsPanel, -1, "Mean HTC [W/m^2-K]")
@@ -1588,7 +1590,7 @@ def LoadGUI(self):
         self.sizerPumpIHXOutputs.Add(fgsPumpIHX2,pos=(2,1))
         
         self.lblPumpIHXPump = wx.StaticText(self.PumpIHXOutputsPanel, -1, "Pump")
-        self.lblPumpIHXPump.SetFont(wx.Font(-1, wx.DEFAULT, wx.NORMAL, wx.BOLD, 0, ""))
+        self.lblPumpIHXPump.SetFont(wx.Font(wx.FontInfo().Bold()))
         self.sizerPumpIHXOutputs.Add(self.lblPumpIHXPump,pos=(0,2))
     
         self.lblPumpDP = wx.StaticText(self.PumpIHXOutputsPanel, -1, "Pressure Lift [Pa]")
@@ -1658,4 +1660,4 @@ def BindEvents(self):
     # end wxGlade
     
     self.ChangeSystemType()
-    self.ReadConfigFile(file=os.path.join('configs','Default.cfg'))
+    self.ReadConfigFile(file=resource('configs','Default.cfg'))

@@ -1,4 +1,3 @@
-from __future__ import division, print_function, absolute_import
 import sys
 
 from scipy.optimize import brentq, fsolve,newton 
@@ -31,7 +30,7 @@ from ACHP.Compressor_VariableSpeed_HitachiRotary import HitachiVariableSpeedRota
 from ACHP.Receiver import SuctionAccumulatorClass
 
 
-class SecondaryCycleClass():
+class SecondaryCycleClass:
     def __init__(self):
         """
         Load up the necessary sub-structures to be filled with
@@ -391,7 +390,7 @@ class SecondaryCycleClass():
             deltaH_sc=self.Compressor.mdot_r*(h_L-h_target)
             
 
-            resid=np.zeros((3))
+            resid=np.zeros(3)
             resid[0]=self.Compressor.mdot_r*(self.IHX.hout_r-self.LineSetSuction.hin)
             
             if self.ImposedVariable=='Subcooling':
@@ -579,7 +578,7 @@ class SecondaryCycleClass():
             self.DT_sc=self.PHEIHX.DT_sc_h#(PropsSI('H','T',self.Tbubble_cond,'Q',0,self.Ref)-self.PHEIHX.hout_h)/(PropsSI('C','T',self.Tbubble_cond,'Q',0,self.Ref)) #*1000 #*1000
             deltaH_sc=self.Compressor.mdot_r*(h_L-h_target)
             
-            resid=np.zeros((3))
+            resid=np.zeros(3)
             resid[0]=self.Compressor.mdot_r*(self.Evaporator.hout_r-self.LineSetSuction.hin)
             
             if self.ImposedVariable=='Subcooling':
@@ -720,7 +719,7 @@ class SecondaryCycleClass():
 
         return
         
-class DXCycleClass():
+class DXCycleClass:
     def __init__(self):
         """
         Load up the necessary sub-structures to be filled with
@@ -980,11 +979,11 @@ class DXCycleClass():
                 
                 
             if self.ExpDev.ExpType == 'Ideal':
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Compressor.mdot_r*(self.Evaporator.hout_r-self.LineSetSuction.hin)
                 resid[2]=DT_sh-self.Evaporator.DT_sh
             else:
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Evaporator.hout_r-self.LineSetSuction.hin
                 resid[2]=self.Compressor.mdot_r-self.ExpDev.mdot_r
             
@@ -1117,11 +1116,11 @@ class DXCycleClass():
                 
                 
             if self.ExpDev.ExpType == 'Ideal':
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Compressor.mdot_r*(self.Evaporator.hout_r-self.LineSetSuction.hin)
                 resid[2]=DT_sh-self.Evaporator.DT_sh
             else:
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Evaporator.hout_r-self.LineSetSuction.hin
                 resid[2]=self.Compressor.mdot_r-self.ExpDev.mdot_r
             
@@ -1143,7 +1142,7 @@ class DXCycleClass():
             ValueError("DX Cycle mode must be 'AC', or 'HP'")     
         
         if self.Verbosity>1:
-            print ('DTevap {:4.4f} DTcond {:4.4f} DTsh {:4.4f} resid[0] {:12.6e} resid[1]: {:12.6e} resid[3]: {:12.6e} Charge {:4.4f} SC: {:4.4f}'.format(DT_evap,DT_cond,DT_sh,resid[0],resid[1],resid[2],self.Charge,self.Condenser.DT_sc))
+            print (f'DTevap {DT_evap:4.4f} DTcond {DT_cond:4.4f} DTsh {DT_sh:4.4f} resid[0] {resid[0]:12.6e} resid[1]: {resid[1]:12.6e} resid[3]: {resid[2]:12.6e} Charge {self.Charge:4.4f} SC: {self.Condenser.DT_sc:4.4f}')
         self.DT_evap=DT_evap
         self.DT_cond=DT_cond
         self.DT_sh=DT_sh
@@ -1209,7 +1208,7 @@ class DXCycleClass():
                 raise 
             except:
                 print ("--------------  Exception Caught ---------------- ")
-                print ("Error of type",sys.exc_info()[0]," is: " + sys.exc_info()[1].message)
+                print ("Error of type",sys.exc_info()[0]," is: " + str(sys.exc_info()[1]))
                 raise
         
         if self.Verbosity>0:
@@ -1229,7 +1228,7 @@ class DXCycleClass():
         print ('     Simulation Completed            ')
         print ('-------------------------------------')
 
-class VariableSpeedHPClass():
+class VariableSpeedHPClass:
     def __init__(self):
         """
         Load up the necessary sub-structures to be filled with
@@ -1519,11 +1518,11 @@ class VariableSpeedHPClass():
             
             
             if self.ExpDev.ExpType == 'Ideal':
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Compressor.mdot_r*(self.Evaporator.hout_r-self.LineSetSuction.hin)
                 resid[2]=DT_sh-self.Evaporator.DT_sh
             else:
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Evaporator.hout_r-self.LineSetEvapAccumulator.hin
                 resid[2]=self.Compressor.mdot_r-self.ExpDev.mdot_r
             
@@ -1675,11 +1674,11 @@ class VariableSpeedHPClass():
                         
             
             if self.ExpDev.ExpType == 'Ideal':
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Compressor.mdot_r*(self.Evaporator.hout_r-self.LineSetSuction.hin)
                 resid[2]=DT_sh-self.Evaporator.DT_sh
             else:
-                resid=np.zeros((3))
+                resid=np.zeros(3)
                 resid[0]=self.Evaporator.hout_r-self.LineSetEvapAccumulator.hin
                 resid[2]=self.Compressor.mdot_r-self.ExpDev.mdot_r
             
@@ -1701,7 +1700,7 @@ class VariableSpeedHPClass():
             ValueError("DX Cycle mode must be 'AC', or 'HP'")      
         
         if self.Verbosity>1:
-            print ('DTevap {:4.4f} DTcond {:4.4f} DTsh {:4.4f} resid[0] {:12.6e} resid[1]: {:12.6e} resid[3]: {:12.6e} Charge {:4.4f} SC: {:4.4f}'.format(DT_evap,DT_cond,DT_sh,resid[0],resid[1],resid[2],self.Charge,self.Condenser.DT_sc))
+            print (f'DTevap {DT_evap:4.4f} DTcond {DT_cond:4.4f} DTsh {DT_sh:4.4f} resid[0] {resid[0]:12.6e} resid[1]: {resid[1]:12.6e} resid[3]: {resid[2]:12.6e} Charge {self.Charge:4.4f} SC: {self.Condenser.DT_sc:4.4f}')
         self.DT_evap=DT_evap
         self.DT_cond=DT_cond
         self.DT_sh=DT_sh
@@ -1767,7 +1766,7 @@ class VariableSpeedHPClass():
                 raise 
             except:
                 print ("--------------  Exception Caught ---------------- ")
-                print ("Error of type",sys.exc_info()[0]," is: " + sys.exc_info()[1].message)
+                print ("Error of type",sys.exc_info()[0]," is: " + str(sys.exc_info()[1]))
                 raise
         
         if self.Verbosity>0:

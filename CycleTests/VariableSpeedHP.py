@@ -2,7 +2,6 @@
 This example is for Variable Speed 5 tons Heat Pump unit 
 with a rotary compressor in Cooling Mode
 '''
-from __future__ import division, absolute_import, print_function
 from ACHP.Cycle import VariableSpeedHPClass 
 from ACHP.Plots import PlotsClass
 from ACHP.convert_units import *
