@@ -30,11 +30,11 @@ class TubeSelectClass(wx.Frame):
     def __set_properties(self):
         # begin wxGlade: TubeSelectClass.__set_properties
         self.SetTitle("Tube Selection")
-        self.label_10.SetFont(wx.Font(10, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
-        self.cmbMaterial.SetFont(wx.Font(10, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
+        self.label_10.SetFont(wx.Font(wx.FontInfo(10)))
+        self.cmbMaterial.SetFont(wx.Font(wx.FontInfo(10)))
         self.cmbMaterial.SetSelection(0)
-        self.label_12.SetFont(wx.Font(10, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
-        self.cmbNomDim.SetFont(wx.Font(10, wx.DEFAULT, wx.NORMAL, wx.NORMAL, 0, ""))
+        self.label_12.SetFont(wx.Font(wx.FontInfo(10)))
+        self.cmbNomDim.SetFont(wx.Font(wx.FontInfo(10)))
         self.cmbNomDim.SetSelection(2)
         # end wxGlade
 
@@ -91,7 +91,7 @@ class TubeSelectClass(wx.Frame):
                 OD=2.125
                 ID=OD-0.070*2
             else:
-                print "Invalid selection"
+                print("Invalid selection")
                 isOK=False
                 
         if self.cmbMaterial.GetValue()=="PVC - Schedule 40":
@@ -115,7 +115,7 @@ class TubeSelectClass(wx.Frame):
                 OD=2.375
                 ID=OD-0.154*2
             else:
-                print "Invalid selection"
+                print("Invalid selection")
                 isOK=False
                 
         if self.cmbMaterial.GetValue()=="Steel - Schedule 40":
@@ -145,7 +145,7 @@ class TubeSelectClass(wx.Frame):
                 OD=2.375
                 ID=OD-0.154*2
             else:
-                print "Invalid selection"
+                print("Invalid selection")
                 isOK=False
                 
         if isOK==True:

@@ -26,6 +26,7 @@ Documentation = "https://achp.readthedocs.io"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]
+gui = ["wxPython>=4.2"]
 
 [tool.setuptools]
 packages = ["ACHP"]
@@ -42,8 +43,8 @@ filterwarnings = [
 [tool.ruff]
 target-version = "py310"
 line-length = 120
-# GUI/ and Extra/ are still Python 2 (print statements) and do not parse.
-extend-exclude = ["GUI", "Extra", "Documentation"]
+# Extra/ and GUI/Vault/ are retired Python 2 code and do not parse.
+extend-exclude = ["Extra", "Documentation", "GUI/Vault"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "W6", "B", "UP"]

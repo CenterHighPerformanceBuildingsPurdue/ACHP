@@ -2,7 +2,11 @@
 import matplotlib as mpl
 
 from distutils.core import setup
-import py2exe,os,sys,subprocess,glob
+import py2exe
+import os
+import sys
+import subprocess
+import glob
 sys.path.append(os.path.join('..','Props'))
 sys.path.append('..')
 

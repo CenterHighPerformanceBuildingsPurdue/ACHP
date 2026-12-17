@@ -30,7 +30,7 @@ class SchematicFrameClass(wx.Frame):
     def __do_layout(self):
         # begin wxGlade: SchematicFrameClass.__do_layout
         sizer_38 = wx.BoxSizer(wx.VERTICAL)
-        sizer_38.Add(self.pnlSchematicDetailed, 1, wx.ALL|wx.EXPAND|wx.ALIGN_CENTER_HORIZONTAL|wx.ALIGN_CENTER_VERTICAL, 0)
+        sizer_38.Add(self.pnlSchematicDetailed, 1, wx.ALL|wx.EXPAND, 0)
         self.SetSizer(sizer_38)
         sizer_38.Fit(self)
         self.Layout()

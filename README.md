@@ -16,4 +16,11 @@ pytest -m "not slow"   # components only
 ruff check .
 ```
 
+The wxPython GUI:
+
+```bash
+pip install -e ".[gui]"
+cd GUI && python ACHPGUI.py
+```
+
 `tests/golden/` holds outputs of the example scripts. Regenerate them with `python -m tests.harness` only when a change in results is intended, and say why in the commit message.
